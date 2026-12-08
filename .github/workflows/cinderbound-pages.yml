@@ -1,4 +1,5 @@
 name: Deploy Cinderbound test game
+# Publish only the standalone playable game from play/cinderbound/
 
 on:
   push:
