@@ -1,0 +1,26 @@
+# Project Foundry — 2D Platform Architecture
+
+This branch is the protected development/test environment. The original Project-Foundry repository is not part of this work.
+
+## Runtime foundation (0.1)
+- Browser-native Canvas 2D renderer
+- Fixed-step update loop with frame-time clamping
+- Scene/entity model, layers, camera offset and rectangle/circle rendering
+- Keyboard and pointer input with teardown
+- AABB collision helper
+- Scene serialization
+- Versioned project document schema and validation
+
+## Planned modules
+1. Runtime: renderer, input, time, physics, audio, asset loader
+2. Editor: scene hierarchy, inspector, canvas selection, transform tools, tilemap
+3. Asset studio: import pipeline, sprite sheets, animation timeline, audio library
+4. Logic: event graph, conditions, actions, variables, reusable behaviors
+5. Workflow: preview, diagnostics, autosave, version history, backup/import/export
+6. Export: web bundle first; desktop/mobile packaging later where toolchains permit
+
+## Browser smoke test
+Open engine/smoke-test.html from the deployed site. Move the blue square with WASD/arrow keys, add objects, and validate the project document.
+
+## Constraints
+The current hosting target is static GitHub Pages. User projects remain in browser storage unless the user exports them. Cloud sync, AI generation, and native platform packaging need additional services/toolchains and must not be represented as available until implemented and tested.
