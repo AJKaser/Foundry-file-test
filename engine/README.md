@@ -14,7 +14,7 @@ This branch is the protected development/test environment. The original Project-
 ## Planned modules
 1. Runtime: renderer, input, time, physics, audio, asset loader
 2. Editor: scene hierarchy, inspector, canvas selection, transform tools, multi-scene add/duplicate/rename/delete/switch, independent per-scene tilemaps and logic, background and camera settings
-3. Asset studio: image import, multi-row sprite-sheet preview and slicing, per-object animation configuration (frame size, rows, columns, frame count, FPS, loop), runtime sprite animation playback in editor and playtest, plus play/pause and frame-step controls; audio library remains planned
+3. Asset studio: image import, multi-row sprite-sheet preview and slicing, per-object animation configuration (frame size, rows, columns, frame count, FPS, loop), runtime sprite animation playback in editor and playtest, plus play/pause and frame-step controls. Animation state machine supports idle, walking, running, jumping, falling, attacking, damaged and death conditions, with per-state sprite frame ranges and automatic playtest transitions; audio library remains planned
 4. Logic: event graph, conditions, actions, variables, reusable behaviors
 5. Workflow: preview, diagnostics, autosave, version history, backup/import/export
 6. Export: web bundle first; desktop/mobile packaging later where toolchains permit
