@@ -6,7 +6,7 @@ class Input{
   const on=(t,n,f,o)=>{t.addEventListener(n,f,o);this._handlers.push(()=>t.removeEventListener(n,f,o))};
   on(root,"keydown",e=>{this.keys.add(e.code);if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault()});
   on(root,"keyup",e=>this.keys.delete(e.code));on(root,"blur",()=>{this.keys.clear();this.pointerDown=false});
-  const pos=e=>{const r=canvas.getBoundingClientRect();this.pointer.set((e.clientX-r.left)*this.width/Math.max(1,r.width),(e.clientY-r.top)*this.height/Math.max(1,r.height))};
+  const pos=e=>{const r=canvas.getBoundingClientRect(),w=canvas.clientWidth||r.width,h=canvas.clientHeight||r.height;this.pointer.set((e.clientX-r.left-canvas.clientLeft)*this.width/Math.max(1,w),(e.clientY-r.top-canvas.clientTop)*this.height/Math.max(1,h))};
   on(canvas,"pointerdown",e=>{pos(e);this.pointerDown=true;try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
   on(canvas,"pointermove",pos);on(canvas,"pointerup",()=>this.pointerDown=false);on(canvas,"pointercancel",()=>this.pointerDown=false);on(canvas,"lostpointercapture",()=>this.pointerDown=false);
  }
@@ -26,7 +26,7 @@ class Scene{
 }
 class Engine{
  constructor(canvas,o={}){if(!canvas||!canvas.getContext)throw Error("Foundry Engine requires a canvas.");this.canvas=canvas;this.ctx=canvas.getContext("2d");if(!this.ctx)throw Error("Canvas 2D unavailable.");this.width=o.width||960;this.height=o.height||540;this.pixelRatio=Math.min(root.devicePixelRatio||1,2);this.scene=new Scene();this.assets=new Map();this.input=new Input(canvas,this.width,this.height);this.running=false;this.last=0;this.accumulator=0;this.step=1/60;this.maxFrame=.1;this._raf=0;this.onUpdate=o.onUpdate||null;this.onDraw=o.onDraw||null;this._resize=()=>this.resize();if(root.ResizeObserver){this.observer=new root.ResizeObserver(this._resize);this.observer.observe(canvas)}else root.addEventListener("resize",this._resize);this.resize()}
- resize(){const r=this.canvas.getBoundingClientRect(),cssW=Math.max(1,r.width||this.width),cssH=Math.max(1,r.height||this.height);this.canvas.width=Math.round(cssW*this.pixelRatio);this.canvas.height=Math.round(cssH*this.pixelRatio);this.scaleX=cssW/this.width;this.scaleY=cssH/this.height;this.ctx.setTransform(this.pixelRatio*this.scaleX,0,0,this.pixelRatio*this.scaleY,0,0);this.viewWidth=this.width;this.viewHeight=this.height}
+ resize(){const r=this.canvas.getBoundingClientRect(),cssW=Math.max(1,this.canvas.clientWidth||r.width||this.width),cssH=Math.max(1,this.canvas.clientHeight||r.height||this.height);this.canvas.width=Math.round(cssW*this.pixelRatio);this.canvas.height=Math.round(cssH*this.pixelRatio);this.scaleX=cssW/this.width;this.scaleY=cssH/this.height;this.ctx.setTransform(this.pixelRatio*this.scaleX,0,0,this.pixelRatio*this.scaleY,0,0);this.viewWidth=this.width;this.viewHeight=this.height}
  start(){if(this.running)return;this.running=true;this.last=0;this._raf=root.requestAnimationFrame(t=>this._frame(t))}
  stop(){this.running=false;if(this._raf)root.cancelAnimationFrame(this._raf);this._raf=0}
  _frame(t){if(!this.running)return;const now=t/1000;if(!this.last)this.last=now;const dt=Math.min(now-this.last,this.maxFrame);this.last=now;this.accumulator+=dt;while(this.accumulator>=this.step){this.update(this.step);this.accumulator-=this.step}this.render();this._raf=root.requestAnimationFrame(t=>this._frame(t))}
