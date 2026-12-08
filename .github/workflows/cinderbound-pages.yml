@@ -1,5 +1,6 @@
 name: Deploy Cinderbound test game
-# Publish only the standalone playable game from play/cinderbound/
+# Build the standalone game artifact first, then deploy in a separate job.
+# The job boundary avoids the intermittent artifact-indexing race in Pages deployment.
 
 on:
   push:
@@ -11,28 +12,39 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: cinderbound-pages
   cancel-in-progress: true
 
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+      - name: Upload game artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: play/cinderbound
+
   deploy:
+    needs: build
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+      actions: read
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-      - name: Upload game
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: play/cinderbound
-      - name: Deploy
+      - name: Deploy game
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
