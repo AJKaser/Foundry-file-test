@@ -13,7 +13,7 @@ This branch is the protected development/test environment. The original Project-
 
 ## Planned modules
 1. Runtime: renderer, input, time, physics, audio, asset loader
-2. Editor: scene hierarchy, inspector, canvas selection, transform tools, tilemap, multi-scene add/duplicate/rename/delete/switch
+2. Editor: scene hierarchy, inspector, canvas selection, transform tools, multi-scene add/duplicate/rename/delete/switch, independent per-scene tilemaps and logic, background and camera settings
 3. Asset studio: import pipeline, sprite sheets, animation timeline, audio library
 4. Logic: event graph, conditions, actions, variables, reusable behaviors
 5. Workflow: preview, diagnostics, autosave, version history, backup/import/export
