@@ -1,5 +1,5 @@
-const CACHE='foundry-hosted-v44';
-const ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg','./engine/foundry-engine.js','./engine/foundry-modules.js','./engine/project-schema.js','./engine/smoke-test.html','./engine/editor.html'];
+const CACHE='foundry-hosted-v45';
+const ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg','./engine/foundry-engine.js','./engine/foundry-modules.js','./engine/foundry-gameplay.js','./engine/project-schema.js','./engine/smoke-test.html','./engine/editor.html'];
 
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
