@@ -8,7 +8,7 @@ class Input{
   on(root,"keyup",e=>this.keys.delete(e.code));on(root,"blur",()=>{this.keys.clear();this.pointerDown=false});
   const pos=e=>{const r=canvas.getBoundingClientRect(),w=canvas.clientWidth||r.width,h=canvas.clientHeight||r.height;this.pointer.set((e.clientX-r.left-canvas.clientLeft)*this.width/Math.max(1,w),(e.clientY-r.top-canvas.clientTop)*this.height/Math.max(1,h))};
   on(canvas,"pointerdown",e=>{pos(e);this.pointerDown=true});
-  on(canvas,"pointermove",pos);on(root,"pointerup",()=>this.pointerDown=false);on(root,"pointercancel",()=>this.pointerDown=false);on(root,"blur",()=>{this.pointerDown=false});
+  on(canvas,"pointermove",pos);on(root,"pointerup",()=>this.pointerDown=false);on(root,"pointercancel",()=>this.pointerDown=false);
  }
  down(...codes){return codes.some(c=>this.keys.has(c)||this.keys.has("Key"+String(c).toUpperCase()))}
  destroy(){this._handlers.forEach(f=>f());this.keys.clear();this.pointerDown=false}
