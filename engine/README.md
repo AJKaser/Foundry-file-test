@@ -67,3 +67,8 @@ The current hosting target is static GitHub Pages. User projects remain in brows
 - Project validation checks enemy AI and HUD configuration before export/import.
 
 - Visual logic rules can play or stop imported audio assets using the `playSound` and `stopSound` actions; set the rule value to the audio asset ID.
+
+
+## Standalone playable web-game builds
+
+Use **Build Playable Web Game** in the Workshop to export a single HTML file containing the project document, Foundry runtime, scenes, image/audio data assets, scene tilemaps, configured HUD, enemy AI, keyboard/touch controls, and a basic title/pause/restart/fullscreen experience. The exported file runs locally in a modern browser without a separate server. Browser audio autoplay policies require a user gesture. This is a standalone HTML web build, not a native mobile or console package. The project JSON export remains available separately for editing and round-trip import.
