@@ -8,6 +8,7 @@ This branch is the protected development/test environment. The original Project-
 - Scene/entity model, layers, camera offset and rectangle/circle rendering
 - Keyboard and pointer input with teardown
 - AABB collision helper
+- Reusable character controller with configurable acceleration, ground friction, air control, sprint multiplier, jump velocity and up to five jumps; supports keyboard and touch controls
 - Scene serialization
 - Versioned project document schema and validation
 
