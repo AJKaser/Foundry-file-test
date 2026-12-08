@@ -29,6 +29,8 @@ input,select,textarea{width:100%;background:#081321;border:1px solid var(--line)
 <footer>PROJECT FOUNDRY · HOSTED EDITION 0.2 · Your project contents are stored in this browser, not uploaded to the hosting provider. This is not cloud sync. Keep exported backups of anything important.</footer>
 </main>
 <dialog id="newDialog"><h2>CREATE PROJECT</h2><label for="name">PROJECT NAME</label><input id="name" maxlength="50" placeholder="My first project"><label for="kind">STARTER TEMPLATE</label><select id="kind"><option value="app">Simple web app</option><option value="game">Tiny browser game</option><option value="blank">Blank HTML</option></select><div class="dialog-actions"><button onclick="createProject()">CREATE</button><button class="secondary" onclick="document.getElementById('newDialog').close()">CANCEL</button></div></dialog>
+<script src="./engine/foundry-engine.js"></script>
+<script src="./engine/project-schema.js"></script>
 <script>
 const DB_NAME='foundry_hosted_db',DB_VERSION=1,STORE='projects';let db=null,projects=[],currentId=null,saveTimer=null,saveQueue=Promise.resolve();
 function openDB(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window)){reject(new Error('IndexedDB is unavailable in this browser context.'));return}const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Could not open project storage.'));req.onblocked=()=>reject(new Error('Project storage is blocked by another open Foundry tab.'))})}
