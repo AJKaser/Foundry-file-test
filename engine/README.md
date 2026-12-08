@@ -25,7 +25,7 @@ This branch is the protected development/test environment. The original Project-
 - Hazard entities use `{enabled, damage, cooldown, knockbackX, knockbackY}`. Dynamic bodies receive cooldown-limited damage, optional health reduction when `data.health` exists, a short damaged animation flag, and knockback. `engine.onDamage(body, zone, damage, engine)` can observe hits.
 - Dynamic solid bodies resolve penetration using inverse-mass weighting and apply restitution/friction impulses. Collision callbacks report `begin`, `stay`, and `end` contacts through `engine.onCollision(a, b, phase, engine)`.
 - Trigger zones detect dynamic bodies entering/leaving without blocking them. `engine.onTrigger(actor, zone, phase, engine)` reports `enter`, `stay`, and `exit`.
-- The visual logic editor can react to collision-start, damage, and trigger enter/exit events, filtered by object ID.
+- The visual logic editor can react to collision-start, damage, and trigger enter/exit events, filtered by object ID. Actions include messages, score, spawn, move, teleport, visibility, health changes, knockback and object destruction.
 - Set `engine.debugPhysics = true` to draw collision bounds, one-way surfaces, hazards and dynamic-body velocity vectors.
 
 ## Planned modules
