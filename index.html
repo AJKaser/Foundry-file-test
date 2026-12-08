@@ -77,7 +77,7 @@ function loadGameDesign(html){
   const heading=parsed.querySelector('h1')?.textContent?.trim()||title;
   const paragraph=parsed.querySelector('main p')||parsed.querySelector('body > p');
   const message=paragraph?.textContent?.trim();
-  const button=parsed.querySelector('button')?.textContent?.trim();
+  const button=parsed.querySelector('#tap')?.textContent?.trim()||parsed.querySelector('button')?.textContent?.trim();
   const isStarter=!!parsed.querySelector('#score')&&!parsed.querySelector('main');
   document.getElementById('gameTitle').value=heading;
   document.getElementById('gameMessage').value=(!isStarter&&message)?message:'Tap the button to build your score.';
