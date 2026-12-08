@@ -57,3 +57,11 @@ The current hosting target is static GitHub Pages. User projects remain in brows
 - Asset Studio supports image import, rename/delete, sprite-sheet frame-range preview and optional ping-pong playback.
 - Runtime particle effects are available through `engine.emitParticles(x, y, options)`, `engine.emitEffect(name, x, y, overrides)` (`spark`, `dust`, `magic`, `explosion`, `heal`) and `engine.clearParticles()`. Particle options include count, speed, spread, angle, life, size, gravity, colors and circle/square shape.
 - `engine.prefabs.list()` and `engine.prefabs.create(name, x, y)` provide reusable starter entities: `platformer-player`, `platform`, `coin`, `hazard`, `checkpoint` and `goal`.\n- `engine.templates.list()` and `engine.templates.create(name)` provide additive starter layouts: `platformer-starter`, `arena-starter` and `puzzle-starter`. The editor can insert these sets into the active scene without replacing existing content.
+
+
+### Audio, HUD and enemy AI
+
+- Imported audio files are stored as project assets and re-registered in each playtest. The runtime audio API supports playback, looping, per-asset volume, stop/stop-all and generated tone effects. Browser autoplay restrictions still require a user gesture.
+- Scene HUD layouts are saved with each scene. The editor can add text, health bars and interactive pause/resume/restart/main-menu buttons; HUD controls are rendered in screen space.
+- Enemy AI settings are saved on enemy entities. Patrol movement works without a player target; chase and attack behaviors use an explicit target ID or fall back to the first dynamic entity. Attack cooldowns, damage and detection range are configurable.
+- Project validation checks enemy AI and HUD configuration before export/import.
