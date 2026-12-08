@@ -56,4 +56,4 @@ The current hosting target is static GitHub Pages. User projects remain in brows
 
 - Asset Studio supports image import, rename/delete, sprite-sheet frame-range preview and optional ping-pong playback.
 - Runtime particle effects are available through `engine.emitParticles(x, y, options)`, `engine.emitEffect(name, x, y, overrides)` (`spark`, `dust`, `magic`, `explosion`, `heal`) and `engine.clearParticles()`. Particle options include count, speed, spread, angle, life, size, gravity, colors and circle/square shape.
-- `engine.prefabs.list()` and `engine.prefabs.create(name, x, y)` provide reusable starter entities: `platformer-player`, `platform`, `coin`, `hazard`, `checkpoint` and `goal`.
+- `engine.prefabs.list()` and `engine.prefabs.create(name, x, y)` provide reusable starter entities: `platformer-player`, `platform`, `coin`, `hazard`, `checkpoint` and `goal`.\n- `engine.templates.list()` and `engine.templates.create(name)` provide additive starter layouts: `platformer-starter`, `arena-starter` and `puzzle-starter`. The editor can insert these sets into the active scene without replacing existing content.
