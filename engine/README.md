@@ -7,7 +7,7 @@ This branch is the protected development/test environment. The original Project-
 - Fixed-step update loop with frame-time clamping
 - Scene/entity model, layers, camera offset and rectangle/circle rendering
 - Keyboard and pointer input with teardown
-- AABB collision with per-entity collision layers/masks, one-way platforms, moving-platform carry, wall contacts, triangular slope/ramp surfaces, mass-weighted dynamic-body contacts, collision lifecycle events, configurable physics materials, damage zones and knockback API
+- AABB collision with per-entity collision layers/masks, one-way platforms, moving-platform carry, wall contacts, triangular slope/ramp surfaces, mass-weighted dynamic-body contacts, collision lifecycle events, non-blocking trigger zones, configurable physics materials, damage zones and knockback API
 - Reusable character controller with configurable acceleration, ground friction, air control, sprint multiplier, jump velocity and up to five jumps; supports keyboard and touch controls
 - Scene serialization
 - Versioned project document schema and validation
@@ -24,7 +24,8 @@ This branch is the protected development/test environment. The original Project-
 - Physics materials expose friction, restitution (bounce), and mass; defaults preserve the prior no-bounce behavior.
 - Hazard entities use `{enabled, damage, cooldown, knockbackX, knockbackY}`. Dynamic bodies receive cooldown-limited damage, optional health reduction when `data.health` exists, a short damaged animation flag, and knockback. `engine.onDamage(body, zone, damage, engine)` can observe hits.
 - Dynamic solid bodies resolve penetration using inverse-mass weighting and apply restitution/friction impulses. Collision callbacks report `begin`, `stay`, and `end` contacts through `engine.onCollision(a, b, phase, engine)`.
-- The visual logic editor can react to collision-start and damage events, filtered by object ID.
+- Trigger zones detect dynamic bodies entering/leaving without blocking them. `engine.onTrigger(actor, zone, phase, engine)` reports `enter`, `stay`, and `exit`.
+- The visual logic editor can react to collision-start, damage, and trigger enter/exit events, filtered by object ID.
 - Set `engine.debugPhysics = true` to draw collision bounds, one-way surfaces, hazards and dynamic-body velocity vectors.
 
 ## Planned modules
