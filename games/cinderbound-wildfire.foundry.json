@@ -1,0 +1,271 @@
+{
+  "format": "foundry-project",
+  "version": 1,
+  "id": "cinderbound-wildfire-v1",
+  "name": "CINDERBOUND: WILDFIRE",
+  "kind": "game",
+  "created": "2026-12-08T12:00:00.000Z",
+  "updated": "2026-12-08T12:00:00.000Z",
+  "settings": {
+    "width": 960,
+    "height": 540,
+    "orientation": "landscape",
+    "background": "#101522",
+    "engine": "foundry-2d",
+    "build": {
+      "target": "web",
+      "entryScene": "scene-emberwild",
+      "offline": true,
+      "outputFormat": "foundry-json"
+    }
+  },
+  "assets": [],
+  "scenes": [
+    {
+      "id": "scene-emberwild",
+      "name": "The Emberwild",
+      "background": "#111827",
+      "camera": {
+        "x": 0,
+        "y": 0
+      },
+      "entities": [
+        {
+          "id": "ground-ash",
+          "x": 0,
+          "y": 500,
+          "width": 960,
+          "height": 40,
+          "color": "#35343b",
+          "solid": true,
+          "bodyType": "static",
+          "data": {
+            "label": "Ashen ground"
+          }
+        },
+        {
+          "id": "platform-west",
+          "x": 170,
+          "y": 410,
+          "width": 170,
+          "height": 20,
+          "color": "#695044",
+          "solid": true,
+          "bodyType": "static"
+        },
+        {
+          "id": "platform-mid",
+          "x": 410,
+          "y": 350,
+          "width": 170,
+          "height": 20,
+          "color": "#695044",
+          "solid": true,
+          "bodyType": "static"
+        },
+        {
+          "id": "platform-east",
+          "x": 675,
+          "y": 410,
+          "width": 170,
+          "height": 20,
+          "color": "#695044",
+          "solid": true,
+          "bodyType": "static"
+        },
+        {
+          "id": "player-cinder",
+          "x": 55,
+          "y": 430,
+          "width": 38,
+          "height": 58,
+          "color": "#ff7b28",
+          "solid": true,
+          "bodyType": "dynamic",
+          "gravityScale": 1,
+          "controller": {
+            "enabled": true,
+            "speed": 245,
+            "acceleration": 1700,
+            "friction": 1900,
+            "jumpVelocity": 470,
+            "maxJumps": 2,
+            "airControl": 0.72,
+            "sprintMultiplier": 1.55
+          },
+          "data": {
+            "health": 140,
+            "maxHealth": 140,
+            "spawnX": 55,
+            "spawnY": 430,
+            "hero": true,
+            "firePower": true
+          }
+        },
+        {
+          "id": "wildling-moss",
+          "x": 270,
+          "y": 445,
+          "width": 30,
+          "height": 34,
+          "color": "#70d6a2",
+          "shape": "circle",
+          "bodyType": "static",
+          "data": {
+            "creature": true,
+            "creatureName": "Mossling",
+            "description": "A gentle forest spirit"
+          }
+        },
+        {
+          "id": "wildling-cinderfox",
+          "x": 625,
+          "y": 365,
+          "width": 34,
+          "height": 32,
+          "color": "#ff9b54",
+          "shape": "circle",
+          "bodyType": "static",
+          "data": {
+            "creature": true,
+            "creatureName": "Cinderfox",
+            "description": "A rare ember creature"
+          }
+        },
+        {
+          "id": "ember-ammo-cache",
+          "x": 575,
+          "y": 445,
+          "width": 28,
+          "height": 28,
+          "color": "#e6c65a",
+          "shape": "rect",
+          "bodyType": "static",
+          "data": {
+            "ammoPack": true,
+            "label": "Ammo cache"
+          }
+        },
+        {
+          "id": "ember-crystal",
+          "x": 735,
+          "y": 365,
+          "width": 28,
+          "height": 28,
+          "color": "#6de5ff",
+          "shape": "diamond",
+          "bodyType": "static",
+          "data": {
+            "healthPickup": true,
+            "label": "Ember crystal"
+          }
+        },
+        {
+          "id": "ash-stalker",
+          "x": 455,
+          "y": 442,
+          "width": 42,
+          "height": 52,
+          "color": "#9b4850",
+          "bodyType": "dynamic",
+          "gravityScale": 0,
+          "ai": {
+            "enabled": true,
+            "mode": "chase",
+            "speed": 74,
+            "detectionRange": 470,
+            "attackRange": 54,
+            "attackCooldown": 1.25,
+            "damage": 13
+          },
+          "data": {
+            "enemy": true,
+            "enemyName": "Ash Stalker",
+            "health": 150,
+            "maxHealth": 150,
+            "scoreValue": 150
+          }
+        },
+        {
+          "id": "ember-hound",
+          "x": 700,
+          "y": 442,
+          "width": 42,
+          "height": 48,
+          "color": "#a95a3c",
+          "bodyType": "dynamic",
+          "gravityScale": 0,
+          "ai": {
+            "enabled": true,
+            "mode": "chase",
+            "speed": 92,
+            "detectionRange": 420,
+            "attackRange": 50,
+            "attackCooldown": 1.05,
+            "damage": 16
+          },
+          "data": {
+            "enemy": true,
+            "enemyName": "Ember Hound",
+            "health": 190,
+            "maxHealth": 190,
+            "scoreValue": 220
+          }
+        },
+        {
+          "id": "ash-warden",
+          "x": 865,
+          "y": 430,
+          "width": 58,
+          "height": 70,
+          "color": "#75364b",
+          "bodyType": "dynamic",
+          "gravityScale": 0,
+          "ai": {
+            "enabled": true,
+            "mode": "chase",
+            "speed": 60,
+            "detectionRange": 560,
+            "attackRange": 66,
+            "attackCooldown": 1.35,
+            "damage": 22
+          },
+          "data": {
+            "enemy": true,
+            "boss": true,
+            "enemyName": "The Ash Warden",
+            "health": 420,
+            "maxHealth": 420,
+            "scoreValue": 1000
+          }
+        }
+      ],
+      "logic": {
+        "events": [],
+        "variables": {}
+      },
+      "hud": []
+    }
+  ],
+  "logic": {
+    "events": [],
+    "variables": {}
+  },
+  "gameConfig": {
+    "initialLives": 3,
+    "startScene": "scene-emberwild",
+    "sceneOrder": [
+      "scene-emberwild"
+    ]
+  },
+  "metadata": {
+    "description": "A fiery action RPG prototype. Explore the Emberwild, capture creatures, wield fire powers and defeat the Ash Warden. The AR-15 is the highest-damage weapon, with limited ammunition.",
+    "author": "Project Foundry",
+    "tags": [
+      "action-rpg",
+      "platformer",
+      "fire",
+      "creature-collection"
+    ]
+  }
+}
