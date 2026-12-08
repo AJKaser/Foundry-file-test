@@ -244,7 +244,39 @@
         "events": [],
         "variables": {}
       },
-      "hud": []
+      "hud": [
+        {
+          "id": "hud-title",
+          "kind": "text",
+          "text": "CINDERBOUND  //  EMBERWILD",
+          "x": 18,
+          "y": 28,
+          "size": 18,
+          "color": "#ffd39b"
+        },
+        {
+          "id": "hud-health",
+          "kind": "bar",
+          "x": 18,
+          "y": 42,
+          "width": 190,
+          "height": 14,
+          "health": true,
+          "targetId": "player-cinder",
+          "max": 140,
+          "color": "#ff744f",
+          "background": "#3c2930"
+        },
+        {
+          "id": "hud-objective",
+          "kind": "text",
+          "text": "OBJECTIVE: Capture wildlings. Defeat the Ash Warden.",
+          "x": 18,
+          "y": 78,
+          "size": 13,
+          "color": "#f0e2cc"
+        }
+      ]
     }
   ],
   "logic": {
