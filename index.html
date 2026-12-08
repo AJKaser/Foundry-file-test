@@ -71,7 +71,7 @@ function finish(){active=false;clearInterval(timer);tapBtn.disabled=true;startBt
 function startGame(){clearInterval(timer);score=0;timeLeft=20;active=true;tapBtn.disabled=false;startBtn.hidden=true;statusEl.textContent='GO! GO! GO!';update();timer=setInterval(()=>{timeLeft--;update();if(timeLeft<=0)finish()},1000)}
 tapBtn.addEventListener('click',()=>{if(!active)return;score++;if(score>best)best=score;update();statusEl.textContent='Keep going! Best this session: '+best+'.'});
 startBtn.addEventListener('click',startGame);
-</script></body></html>`;
+<\/script></body></html>`;
 }
 function loadGameDesign(html){
   const parsed=new DOMParser().parseFromString(html,'text/html');
