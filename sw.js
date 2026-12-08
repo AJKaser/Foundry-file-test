@@ -1,4 +1,4 @@
-const CACHE='foundry-hosted-v20';
+const CACHE='foundry-hosted-v21';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg','./engine/foundry-engine.js','./engine/project-schema.js','./engine/smoke-test.html','./engine/editor.html'];
 
 self.addEventListener('install',event=>{
