@@ -41,3 +41,12 @@ Open engine/smoke-test.html from the deployed site. Move the blue square with WA
 
 ## Constraints
 The current hosting target is static GitHub Pages. User projects remain in browser storage unless the user exports them. Cloud sync, AI generation, and native platform packaging need additional services/toolchains and must not be represented as available until implemented and tested.
+
+
+## Runtime systems (v0.3)
+- Camera follow: `engine.setCameraFollow(entityId, {smoothing, bounds})`, `engine.clearCameraFollow()`, and `engine.setCameraZoom(0.5–2)`. Camera follows an entity smoothly and clamps to world bounds.
+- Tilemap collision types: editor tiles support solid, one-way platform, damage tile and empty collision. Tile colors remain separate from collision metadata and metadata is saved per scene.
+- Enemy AI: configure an entity with `ai: {enabled:true, mode:"patrol"|"chase"|"attack", speed, detectionRange, attackRange, attackCooldown, left, right, targetId}`. Attack callbacks are available as `engine.onAIHit(enemy, target, engine)`.
+- Audio: `engine.audio.register(id, url, {loop, volume})`, `play`, `stop`, `stopAll`, `setVolume`, and generated UI/test tones with `tone(frequency, duration, waveform, volume)`. Browser audio playback requires a user gesture.
+- Game UI: `engine.ui.text`, `engine.ui.bar`, and `engine.ui.button` draw HUD labels, health/progress bars and clickable canvas buttons. Use `engine.ui.remove` or `clear` to manage elements.
+- The editor Playtest panel exposes camera, enemy AI, HUD, audio import and audio test controls.
