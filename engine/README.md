@@ -65,3 +65,5 @@ The current hosting target is static GitHub Pages. User projects remain in brows
 - Scene HUD layouts are saved with each scene. The editor can add text, health bars and interactive pause/resume/restart/main-menu buttons; HUD controls are rendered in screen space.
 - Enemy AI settings are saved on enemy entities. Patrol movement works without a player target; chase and attack behaviors use an explicit target ID or fall back to the first dynamic entity. Attack cooldowns, damage and detection range are configurable.
 - Project validation checks enemy AI and HUD configuration before export/import.
+
+- Visual logic rules can play or stop imported audio assets using the `playSound` and `stopSound` actions; set the rule value to the audio asset ID.
