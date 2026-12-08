@@ -7,10 +7,14 @@ This branch is the protected development/test environment. The original Project-
 - Fixed-step update loop with frame-time clamping
 - Scene/entity model, layers, camera offset and rectangle/circle rendering
 - Keyboard and pointer input with teardown
-- AABB collision helper
+- AABB collision with per-entity collision layers/masks and one-way platforms
 - Reusable character controller with configurable acceleration, ground friction, air control, sprint multiplier, jump velocity and up to five jumps; supports keyboard and touch controls
 - Scene serialization
 - Versioned project document schema and validation
+
+## Collision configuration
+- Solid entities can be assigned a collision layer (1–31) and a bit-field mask; collision occurs only when both entities include each other in their masks.
+- One-way platforms are solid surfaces that only catch downward crossings from above; they do not block side or underside movement.
 
 ## Planned modules
 1. Runtime: renderer, input, time, physics, audio, asset loader
