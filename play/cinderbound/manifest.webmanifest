@@ -1,0 +1,23 @@
+{
+  "name": "Cinderbound: Wildfire — Hybrid World",
+  "short_name": "Cinderbound",
+  "description": "Explore, collect creatures, fuse hybrids, craft, build and battle.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#09131b",
+  "theme_color": "#09131b",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
