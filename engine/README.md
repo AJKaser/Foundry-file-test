@@ -7,7 +7,7 @@ This branch is the protected development/test environment. The original Project-
 - Fixed-step update loop with frame-time clamping
 - Scene/entity model, layers, camera offset and rectangle/circle rendering
 - Keyboard and pointer input with teardown
-- AABB collision with per-entity collision layers/masks and one-way platforms
+- AABB collision with per-entity collision layers/masks, one-way platforms, moving-platform carry, wall contacts and knockback API
 - Reusable character controller with configurable acceleration, ground friction, air control, sprint multiplier, jump velocity and up to five jumps; supports keyboard and touch controls
 - Scene serialization
 - Versioned project document schema and validation
@@ -15,6 +15,11 @@ This branch is the protected development/test environment. The original Project-
 ## Collision configuration
 - Solid entities can be assigned a collision layer (1–31) and a bit-field mask; collision occurs only when both entities include each other in their masks.
 - One-way platforms are solid surfaces that only catch downward crossings from above; they do not block side or underside movement.
+
+## Advanced platform physics
+- Solid entities may use horizontal or vertical sinusoidal motion. Dynamic bodies that land on them are carried by the platform delta.
+- Character controllers support configurable wall-jump enablement; wall contact is detected by horizontal collision resolution.
+- `engine.applyKnockback(entity, vx, vy, duration)` applies an impulse and temporarily suspends controller steering.
 
 ## Planned modules
 1. Runtime: renderer, input, time, physics, audio, asset loader
