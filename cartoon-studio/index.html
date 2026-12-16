@@ -62,7 +62,7 @@ if(motion==='stand'){seat=0;bob=0}
 if(motion==='turn'){headTurn=Math.sin(Math.min(1,(t%1400)/1400*Math.PI))*0.48;bodyTilt=Math.sin(t/500)*.08}
 if(motion==='wave'){armLift=-55;armSwing=Math.sin(phase*2)*12}
 if(motion==='talk'){armSwing=Math.sin(phase*1.3)*9;armLift=-12}
-if(pose==='lean')bodyTilt=-.12;if(pose==='arms')armLift=-60;if(pose==='point')armLift=-35;if(pose==='shrug')armLift=-20;
+if(pose==='lean')bodyTilt=-.12;if(pose==='arms')armLift=-60;if(pose==='point')armLift=-35;if(pose==='shrug')armLift=-20;const joints=c.joints||{};armLift+=((joints.leftArm||0)+(joints.rightArm||0))*.22;armSwing+=((joints.rightArm||0)-(joints.leftArm||0))*.18;stride+=((joints.rightLeg||0)-(joints.leftLeg||0))*.18;headTurn+=(joints.head||0)*Math.PI/180;
 ctx.save();ctx.translate(x,(c.y||412)+bob+seat);ctx.scale(face*sc,sc);ctx.rotate(bodyTilt);ctx.lineJoin='round';ctx.lineCap='round';
 function shape(fill,fn,w=4){ctx.fillStyle=fill;ctx.strokeStyle=ink;ctx.lineWidth=w;ctx.beginPath();fn();ctx.fill();ctx.stroke()}
 function stroke(color,width,fn){ctx.strokeStyle=ink;ctx.lineWidth=width+4;ctx.beginPath();fn();ctx.stroke();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();fn();ctx.stroke()}
