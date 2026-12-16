@@ -5,8 +5,8 @@ const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ acceptDownloads: true });
 const page = await context.newPage();
 const errors = [];
-page.on('pageerror', e => errors.push(e.message));
-page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+page.on('pageerror', e => errors.push(e.stack || e.message));
+page.on('console', m => { if (m.type() === 'error') errors.push(m.text() + ' @ ' + JSON.stringify(m.location())); });
 
 try {
   await page.goto('http://127.0.0.1:4173/cartoon-studio/', { waitUntil: 'networkidle' });
@@ -57,6 +57,8 @@ try {
 
   // Exercise the application's actual recording controls, then stop deliberately.
   const recordStatus = page.locator('#status');
+  const rafState = await page.evaluate(() => ({ tickType: typeof window.tick, rafType: typeof window.requestAnimationFrame }));
+  if (rafState.rafType !== 'function') throw new Error('Animation frame API unavailable: ' + JSON.stringify(rafState));
   await page.locator('#record').click();
   await page.waitForTimeout(1200);
   const startMessage = await recordStatus.innerText();
