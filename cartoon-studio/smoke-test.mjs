@@ -88,6 +88,7 @@ try {
   await page.locator('#trackName').fill('Warehouse ambience');
   await page.locator('#trackOffset').fill('0.1');
   await page.locator('#trackVolume').fill('35');
+  await page.locator('#trackPan').fill('-35');
   await page.locator('#trackFadeIn').fill('1.2');
   await page.locator('#trackFadeOut').fill('0.8');
   await page.locator('#trackFile').setInputFiles({ name: 'ambience.wav', mimeType: 'audio/wav', buffer: makeWav(2) });
@@ -156,6 +157,7 @@ try {
   if (!Array.isArray(project.scenes[0].audioTracks) || project.scenes[0].audioTracks.length !== 1) throw new Error('JSON export omitted the additional audio track.');
   if (project.scenes[0].audioTracks[0].name !== 'Warehouse ambience' || project.scenes[0].audioTracks[0].offset !== 0.1 || project.scenes[0].audioTracks[0].volume !== 35) throw new Error('JSON export omitted audio track name, offset, or volume.');
   if (project.scenes[0].audioTracks[0].fadeIn !== 1.2 || project.scenes[0].audioTracks[0].fadeOut !== 0.8) throw new Error('JSON export omitted audio track fade envelopes.');
+  if (project.scenes[0].audioTracks[0].pan !== -35) throw new Error('JSON export omitted stereo pan.');
 
   await page.locator('#import').click();
   await page.locator('#importFile').setInputFiles({
@@ -194,13 +196,13 @@ try {
     canvasWidth: document.querySelector('#stage').getBoundingClientRect().width,
     canvasVisible: document.querySelector('#stage').getBoundingClientRect().height > 0,
     clipControls: !!document.querySelector('#saveClip') && !!document.querySelector('#applyClip'),
-    audioFadeControls: !!document.querySelector('#trackFadeIn') && !!document.querySelector('#trackFadeOut'),
+    audioFadeControls: !!document.querySelector('#trackFadeIn') && !!document.querySelector('#trackFadeOut') && !!document.querySelector('#trackPan'),
     clipTransformControls: !!document.querySelector('#clipSpeed') && !!document.querySelector('#clipReverse')
   }));
   if (mobile.content > mobile.viewport + 1) throw new Error('iPhone layout has horizontal overflow: ' + JSON.stringify(mobile));
   if (!mobile.canvasVisible || mobile.canvasWidth <= 0 || !mobile.clipControls || !mobile.audioFadeControls || !mobile.clipTransformControls) throw new Error('iPhone layout is missing key production controls: ' + JSON.stringify(mobile));
   if (errors.length) throw new Error('Browser console/runtime errors: ' + errors.join(' | '));
-  console.log('PASS: page boot, canvas, service worker, dialogue captions, camera framing, animated camera keyframe interpolation and persistence, reusable animation clip save/apply/speed/reverse/persistence, iPhone viewport layout, microphone recording, scene creation, local save/load, JSON multi-track audio export/import with fade envelopes, and MediaRecorder video export.');
+  console.log('PASS: page boot, canvas, service worker, dialogue captions, camera framing, animated camera keyframe interpolation and persistence, reusable animation clip save/apply/speed/reverse/persistence, iPhone viewport layout, microphone recording, scene creation, local save/load, JSON multi-track audio export/import with fade envelopes and stereo panning, and MediaRecorder video export.');
   console.log('Video artifact bytes: ' + movieStat.size);
 } finally {
   await browser.close();
