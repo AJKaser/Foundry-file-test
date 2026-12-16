@@ -5,6 +5,16 @@ const browser = await chromium.launch({ headless: true, args: ['--use-fake-devic
 const context = await browser.newContext({ acceptDownloads: true, permissions: ['microphone'] });
 const page = await context.newPage();
 const errors = [];
+function makeWav(seconds = 1) {
+  const rate = 8000, samples = Math.floor(rate * seconds), data = Buffer.alloc(samples * 2);
+  for (let i = 0; i < samples; i++) data.writeInt16LE(Math.round(Math.sin(2 * Math.PI * 440 * i / rate) * 1200), i * 2);
+  const h = Buffer.alloc(44);
+  h.write('RIFF', 0); h.writeUInt32LE(36 + data.length, 4); h.write('WAVE', 8);
+  h.write('fmt ', 12); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22);
+  h.writeUInt32LE(rate, 24); h.writeUInt32LE(rate * 2, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34);
+  h.write('data', 36); h.writeUInt32LE(data.length, 40);
+  return Buffer.concat([h, data]);
+}
 page.on('pageerror', e => errors.push(e.stack || e.message));
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text() + ' @ ' + JSON.stringify(m.location())); });
 
@@ -57,6 +67,14 @@ try {
   await page.locator('#stopVoice').click();
   await page.waitForFunction(() => document.querySelector('#voiceState').textContent.includes('Human performance attached'), null, { timeout: 10000 });
 
+  // Add an independently timed and leveled second audio track.
+  await page.locator('#trackName').fill('Warehouse ambience');
+  await page.locator('#trackOffset').fill('0.1');
+  await page.locator('#trackVolume').fill('35');
+  await page.locator('#trackFile').setInputFiles({ name: 'ambience.wav', mimeType: 'audio/wav', buffer: makeWav(2) });
+  await page.locator('#addAudioTrack').click();
+  if (!(await page.locator('#audioTrackList').innerText()).includes('Warehouse ambience')) throw new Error('Additional audio track was not added to the scene.');
+
   await page.locator('#addScene').click();
   if (await page.locator('#sceneList button').count() !== 3) throw new Error('Add-scene action did not create a third scene.');
   await page.locator('#sceneName').fill('Short Test Scene');
@@ -76,6 +94,7 @@ try {
   if (await page.locator('#posY').inputValue() !== '350') throw new Error('Local save/load did not restore vertical character placement.');
   if (await page.locator('#propX').inputValue() !== '68') throw new Error('Local save/load did not restore prop placement.');
   if (!(await page.locator('#voiceState').innerText()).includes('Human performance attached')) throw new Error('Local save/load did not restore recorded human audio.');
+  if (!(await page.locator('#audioTrackList').innerText()).includes('Warehouse ambience')) throw new Error('Local save/load did not restore the additional audio track.');
 
   const [download] = await Promise.all([
     page.waitForEvent('download', { timeout: 10000 }),
@@ -93,6 +112,8 @@ try {
 
   if (!(project.scenes[0].backgroundData || '').startsWith('data:image/png;')) throw new Error('JSON export omitted custom background artwork.');
   if (!(project.scenes[0].voiceData || project.scenes[0].audioData || '').startsWith('data:audio/')) throw new Error('JSON export omitted recorded human performance audio.');
+  if (!Array.isArray(project.scenes[0].audioTracks) || project.scenes[0].audioTracks.length !== 1) throw new Error('JSON export omitted the additional audio track.');
+  if (project.scenes[0].audioTracks[0].name !== 'Warehouse ambience' || project.scenes[0].audioTracks[0].offset !== 0.1 || project.scenes[0].audioTracks[0].volume !== 35) throw new Error('JSON export omitted audio track name, offset, or volume.');
 
   await page.locator('#import').click();
   await page.locator('#importFile').setInputFiles({
@@ -102,6 +123,7 @@ try {
   });
   await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Project imported successfully.'));
   if (await page.locator('#sceneList button').count() !== 3) throw new Error('JSON project import did not restore scenes.');
+  if (!(await page.locator('#audioTrackList').innerText()).includes('Warehouse ambience')) throw new Error('JSON import did not restore the additional audio track.');
 
   // Exercise the application's actual recording controls, then stop deliberately.
   const recordStatus = page.locator('#status');
@@ -122,7 +144,7 @@ try {
   if (movieStat.size < 1000) throw new Error('Recorded video export is empty or too small: ' + movieStat.size + ' bytes.');
 
   if (errors.length) throw new Error('Browser console/runtime errors: ' + errors.join(' | '));
-  console.log('PASS: page boot, canvas, service worker, dialogue captions, camera framing, microphone recording, scene creation, local save/load, JSON audio export/import, and MediaRecorder video export.');
+  console.log('PASS: page boot, canvas, service worker, dialogue captions, camera framing, microphone recording, scene creation, local save/load, JSON multi-track audio export/import, and MediaRecorder video export.');
   console.log('Video artifact bytes: ' + movieStat.size);
 } finally {
   await browser.close();
