@@ -50,7 +50,8 @@ $('deleteKey').onclick=()=>{const keys=keyList(),t=+$('keyTime').value,i=keys.fi
 $('clearKeys').onclick=()=>{scene().keyframes=scene().keyframes||{};scene().keyframes[$('character').value]=[];renderKeyframes();draw();status('Selected character keyframes cleared.')};
 function jumpKey(dir){const keys=keyList().slice().sort((a,b)=>a.time-b.time),t=+$('keyTime').value;const k=dir<0?keys.filter(x=>x.time<t-.025).pop():keys.find(x=>x.time>t+.025);if(k)setPlayhead(k.time)}
 $('previousKey').onclick=()=>jumpKey(-1);$('nextKey').onclick=()=>jumpKey(1);
-\nfunction drawPerson(name,c,t){
+
+function drawPerson(name,c,t){
 const x=c.x/100*960,sc=c.scale||1,face=c.face||1,motion=c.motion||'idle',pose=c.pose||'idle',phase=t/190+(name==='Dave'?1.4:0),wave=Math.sin(phase),fast=Math.sin(phase*1.8),talking=activeSpeaker===name.toUpperCase()||pose==='talk'&&playing;
 const skin=name==='Jackson'?'#b77b55':'#c99d79',ink='#29242a',shirt=name==='Jackson'?'#171b22':'#51483f';
 let stride=0,bob=Math.sin(phase*2)*1.8,armSwing=0,bodyTilt=0,headTurn=0,armLift=0,knee=0,seat=0;
