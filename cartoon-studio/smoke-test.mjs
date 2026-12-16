@@ -92,6 +92,8 @@ try {
   await page.locator('#leftWrist').evaluate(el => { el.value = '32'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.locator('#rightWrist').evaluate(el => { el.value = '-24'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.locator('#addKey').click();
+  const wristKeyCheck = await page.locator('#stage').evaluate(() => document.querySelector('#leftWrist').value + ',' + document.querySelector('#rightWrist').value);
+  if (wristKeyCheck !== '32,-24') throw new Error('Wrist controls did not retain their authored values: ' + wristKeyCheck);
   await page.locator('#leftArm').evaluate(el => { el.value = '-40'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.locator('#rightLeg').evaluate(el => { el.value = '35'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.locator('#headAngle').evaluate(el => { el.value = '-20'; el.dispatchEvent(new Event('input', { bubbles: true })); });
