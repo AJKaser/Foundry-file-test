@@ -93,8 +93,16 @@ try {
   await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Additional audio track added to this scene'), null, { timeout: 10000 });
   if (!(await page.locator('#audioTrackList').innerText()).includes('Warehouse ambience')) throw new Error('Additional audio track was not added to the scene: ' + await page.locator('#status').innerText());
 
+  // Save the authored performance as a reusable clip, then apply it to another scene.
+  await page.locator('#clipName').fill('Jackson entrance');
+  await page.locator('#saveClip').click();
+  if (!(await page.locator('#clipSummary').innerText()).includes('1 reusable clip')) throw new Error('Reusable animation clip was not saved.');
   await page.locator('#addScene').click();
   if (await page.locator('#sceneList button').count() !== 3) throw new Error('Add-scene action did not create a third scene.');
+  await page.locator('#character').selectOption('Jackson');
+  await page.locator('#keyTime').evaluate(el => { el.value = '0'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.locator('#applyClip').click();
+  if (!(await page.locator('#keySummary').innerText()).includes('2 keyframe')) throw new Error('Reusable animation clip did not apply its two keyframes to the new scene.');
   await page.locator('#sceneName').fill('Short Test Scene');
   await page.locator('#sceneName').dispatchEvent('change');
   await page.locator('#duration').fill('2');
@@ -115,6 +123,7 @@ try {
   if (await page.locator('#propX').inputValue() !== '68') throw new Error('Local save/load did not restore prop placement.');
   if (!(await page.locator('#voiceState').innerText()).includes('Human performance attached')) throw new Error('Local save/load did not restore recorded human audio.');
   if (!(await page.locator('#audioTrackList').innerText()).includes('Warehouse ambience')) throw new Error('Local save/load did not restore the additional audio track.');
+  if (await page.locator('#clipSelect option').count() !== 1 || !(await page.locator('#clipSummary').innerText()).includes('1 reusable clip')) throw new Error('Local save/load did not restore the reusable animation library.');
 
   const [download] = await Promise.all([
     page.waitForEvent('download', { timeout: 10000 }),
@@ -123,6 +132,8 @@ try {
   const projectPath = await download.path();
   const project = JSON.parse(await fs.readFile(projectPath, 'utf8'));
   if (project.title !== 'Automated Studio Test' || project.scenes.length !== 3) throw new Error('JSON project export is incomplete.');
+  if (!Array.isArray(project.animationClips) || project.animationClips.length !== 1 || project.animationClips[0].name !== 'Jackson entrance' || project.animationClips[0].keys.length !== 2) throw new Error('JSON export omitted the reusable animation clip library.');
+  if (!project.scenes[2].keyframes.Jackson || project.scenes[2].keyframes.Jackson.length !== 2) throw new Error('Applied reusable animation clip was not included in the destination scene.');
   if (project.scenes[0].chars.Jackson.motion !== 'run') throw new Error('JSON export omitted full-body motion selection.');
   if (project.scenes[0].camera !== 'jackson') throw new Error('JSON export omitted camera framing.');
   if (project.scenes[0].transition !== 'fade' || project.scenes[0].propX !== 68) throw new Error('JSON export omitted transition or prop staging.');
@@ -168,7 +179,7 @@ try {
   if (movieStat.size < 1000) throw new Error('Recorded video export is empty or too small: ' + movieStat.size + ' bytes.');
 
   if (errors.length) throw new Error('Browser console/runtime errors: ' + errors.join(' | '));
-  console.log('PASS: page boot, canvas, service worker, dialogue captions, camera framing, animated camera keyframe interpolation and persistence, microphone recording, scene creation, local save/load, JSON multi-track audio export/import, and MediaRecorder video export.');
+  console.log('PASS: page boot, canvas, service worker, dialogue captions, camera framing, animated camera keyframe interpolation and persistence, reusable animation clip save/apply/persistence, microphone recording, scene creation, local save/load, JSON multi-track audio export/import, and MediaRecorder video export.');
   console.log('Video artifact bytes: ' + movieStat.size);
 } finally {
   await browser.close();
