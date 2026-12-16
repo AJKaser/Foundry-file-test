@@ -181,8 +181,21 @@ try {
   const movieStat = await fs.stat(moviePath);
   if (movieStat.size < 1000) throw new Error('Recorded video export is empty or too small: ' + movieStat.size + ' bytes.');
 
+  // Re-open at a common iPhone viewport and verify the editor remains usable without horizontal overflow.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload({ waitUntil: 'networkidle' });
+  const mobile = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth,
+    canvasWidth: document.querySelector('#stage').getBoundingClientRect().width,
+    canvasVisible: document.querySelector('#stage').getBoundingClientRect().height > 0,
+    clipControls: !!document.querySelector('#saveClip') && !!document.querySelector('#applyClip'),
+    audioFadeControls: !!document.querySelector('#trackFadeIn') && !!document.querySelector('#trackFadeOut')
+  }));
+  if (mobile.content > mobile.viewport + 1) throw new Error('iPhone layout has horizontal overflow: ' + JSON.stringify(mobile));
+  if (!mobile.canvasVisible || mobile.canvasWidth <= 0 || !mobile.clipControls || !mobile.audioFadeControls) throw new Error('iPhone layout is missing key production controls: ' + JSON.stringify(mobile));
   if (errors.length) throw new Error('Browser console/runtime errors: ' + errors.join(' | '));
-  console.log('PASS: page boot, canvas, service worker, dialogue captions, camera framing, animated camera keyframe interpolation and persistence, reusable animation clip save/apply/persistence, microphone recording, scene creation, local save/load, JSON multi-track audio export/import with fade envelopes, and MediaRecorder video export.');
+  console.log('PASS: page boot, canvas, service worker, dialogue captions, camera framing, animated camera keyframe interpolation and persistence, reusable animation clip save/apply/persistence, iPhone viewport layout, microphone recording, scene creation, local save/load, JSON multi-track audio export/import with fade envelopes, and MediaRecorder video export.');
   console.log('Video artifact bytes: ' + movieStat.size);
 } finally {
   await browser.close();
