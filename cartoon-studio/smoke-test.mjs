@@ -63,9 +63,11 @@ try {
   await page.waitForTimeout(1200);
   const startMessage = await recordStatus.innerText();
   if (!startMessage.includes('Recording full episode')) throw new Error('Video recording did not start: ' + startMessage);
+  await page.locator('#record').click();
+  await page.waitForSelector('#videoDownload', { timeout: 15000 });
   const [movie] = await Promise.all([
-    page.waitForEvent('download', { timeout: 15000 }),
-    page.locator('#record').click()
+    page.waitForEvent('download', { timeout: 10000 }),
+    page.locator('#videoDownload').click()
   ]);
   const moviePath = await movie.path();
   const movieStat = await fs.stat(moviePath);
