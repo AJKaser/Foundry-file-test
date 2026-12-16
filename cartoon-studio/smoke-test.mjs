@@ -40,6 +40,15 @@ try {
   await page.locator('#camera').selectOption('jackson');
   await page.locator('#cameraZoom').evaluate(el => { el.value = '140'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.locator('#cameraPan').evaluate(el => { el.value = '65'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.locator('#keyTime').evaluate(el => { el.value = '0'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.locator('#saveCameraKey').click();
+  await page.locator('#keyTime').evaluate(el => { el.value = '2'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.locator('#cameraZoom').evaluate(el => { el.value = '160'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.locator('#cameraPan').evaluate(el => { el.value = '-50'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.locator('#saveCameraKey').click();
+  await page.locator('#keyTime').evaluate(el => { el.value = '1'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  if (Math.abs(Number(await page.locator('#cameraZoom').inputValue()) - 150) > 1 || Math.abs(Number(await page.locator('#cameraPan').inputValue()) - 7.5) > 1) throw new Error('Camera keyframes did not interpolate at the timeline playhead.');
+  await page.locator('#keyTime').evaluate(el => { el.value = '0'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.locator('#camera').dispatchEvent('change');
   await page.locator('#transition').selectOption('fade');
   await page.locator('#transition').dispatchEvent('change');
@@ -100,6 +109,7 @@ try {
   if (await page.locator('#motion').inputValue() !== 'run') throw new Error('Local save/load did not restore full-body motion selection.');
   if (await page.locator('#camera').inputValue() !== 'jackson') throw new Error('Local save/load did not restore the camera shot.');
   if (await page.locator('#cameraZoom').inputValue() !== '140' || await page.locator('#cameraPan').inputValue() !== '65') throw new Error('Local save/load did not restore adjustable camera framing.');
+  if (!(await page.locator('#cameraKeySummary').innerText()).includes('2 camera keyframe')) throw new Error('Local save/load did not restore camera keyframes.');
   if (await page.locator('#transition').inputValue() !== 'fade') throw new Error('Local save/load did not restore the scene transition.');
   if (await page.locator('#posY').inputValue() !== '350') throw new Error('Local save/load did not restore vertical character placement.');
   if (await page.locator('#propX').inputValue() !== '68') throw new Error('Local save/load did not restore prop placement.');
@@ -117,6 +127,7 @@ try {
   if (project.scenes[0].camera !== 'jackson') throw new Error('JSON export omitted camera framing.');
   if (project.scenes[0].transition !== 'fade' || project.scenes[0].propX !== 68) throw new Error('JSON export omitted transition or prop staging.');
   if (project.scenes[0].cameraZoom !== 140 || project.scenes[0].cameraPan !== 65) throw new Error('JSON export omitted adjustable camera zoom or pan.');
+  if (!Array.isArray(project.scenes[0].cameraKeyframes) || project.scenes[0].cameraKeyframes.length !== 2 || project.scenes[0].cameraKeyframes[1].zoom !== 160 || project.scenes[0].cameraKeyframes[1].pan !== -50) throw new Error('JSON export omitted animated camera keyframes.');
   if (project.scenes[0].chars.Jackson.y !== 350) throw new Error('JSON export omitted vertical character placement.');
   if (project.scenes[0].keyframes.Jackson[1].state.joints.leftArm !== 65 || project.scenes[0].keyframes.Jackson[1].state.joints.rightLeg !== -30) throw new Error('JSON export omitted articulated joint keyframe values.');
   if (project.scenes[0].keyframes.Jackson[1].state.joints.leftElbow !== 42 || project.scenes[0].keyframes.Jackson[1].state.joints.rightElbow !== -35 || project.scenes[0].keyframes.Jackson[1].state.joints.leftKnee !== 28 || project.scenes[0].keyframes.Jackson[1].state.joints.rightKnee !== -22) throw new Error('JSON export omitted independent elbow or knee keyframes.');
@@ -157,7 +168,7 @@ try {
   if (movieStat.size < 1000) throw new Error('Recorded video export is empty or too small: ' + movieStat.size + ' bytes.');
 
   if (errors.length) throw new Error('Browser console/runtime errors: ' + errors.join(' | '));
-  console.log('PASS: page boot, canvas, service worker, dialogue captions, camera framing and animated camera framing controls, microphone recording, scene creation, local save/load, JSON multi-track audio export/import, and MediaRecorder video export.');
+  console.log('PASS: page boot, canvas, service worker, dialogue captions, camera framing, animated camera keyframe interpolation and persistence, microphone recording, scene creation, local save/load, JSON multi-track audio export/import, and MediaRecorder video export.');
   console.log('Video artifact bytes: ' + movieStat.size);
 } finally {
   await browser.close();
