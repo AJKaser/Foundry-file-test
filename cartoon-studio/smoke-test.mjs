@@ -1,8 +1,8 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
 
-const browser = await chromium.launch({ headless: true });
-const context = await browser.newContext({ acceptDownloads: true });
+const browser = await chromium.launch({ headless: true, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+const context = await browser.newContext({ acceptDownloads: true, permissions: ['microphone'] });
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', e => errors.push(e.stack || e.message));
@@ -24,6 +24,15 @@ try {
   await page.locator('#applyScript').click();
   if (!(await page.locator('#status').innerText()).includes('Dialogue saved')) throw new Error('Dialogue save action failed.');
 
+  // Verify camera shot selection and real microphone-recording workflow.
+  await page.locator('#camera').selectOption('jackson');
+  await page.locator('#camera').dispatchEvent('change');
+  await page.locator('#recordVoice').click();
+  await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Recording human performance'));
+  await page.waitForTimeout(900);
+  await page.locator('#stopVoice').click();
+  await page.waitForFunction(() => document.querySelector('#voiceState').textContent.includes('Human performance attached'), null, { timeout: 10000 });
+
   await page.locator('#addScene').click();
   if (await page.locator('#sceneList button').count() !== 3) throw new Error('Add-scene action did not create a third scene.');
   await page.locator('#sceneName').fill('Short Test Scene');
@@ -37,6 +46,8 @@ try {
   await page.locator('#load').click();
   if (await page.locator('#epTitle').inputValue() !== 'Automated Studio Test') throw new Error('Local save/load did not restore the episode title.');
   if (await page.locator('#sceneList button').count() !== 3) throw new Error('Local save/load did not restore scenes.');
+  if (await page.locator('#camera').inputValue() !== 'jackson') throw new Error('Local save/load did not restore the camera shot.');
+  if (!(await page.locator('#voiceState').innerText()).includes('Human performance attached')) throw new Error('Local save/load did not restore recorded human audio.');
 
   const [download] = await Promise.all([
     page.waitForEvent('download', { timeout: 10000 }),
@@ -45,6 +56,8 @@ try {
   const projectPath = await download.path();
   const project = JSON.parse(await fs.readFile(projectPath, 'utf8'));
   if (project.title !== 'Automated Studio Test' || project.scenes.length !== 3) throw new Error('JSON project export is incomplete.');
+  if (project.scenes[0].camera !== 'jackson') throw new Error('JSON export omitted camera framing.');
+  if (!(project.scenes[0].voiceData || project.scenes[0].audioData || '').startsWith('data:audio/')) throw new Error('JSON export omitted recorded human performance audio.');
 
   await page.locator('#import').click();
   await page.locator('#importFile').setInputFiles({
@@ -74,7 +87,7 @@ try {
   if (movieStat.size < 1000) throw new Error('Recorded video export is empty or too small: ' + movieStat.size + ' bytes.');
 
   if (errors.length) throw new Error('Browser console/runtime errors: ' + errors.join(' | '));
-  console.log('PASS: page boot, canvas, service worker, dialogue, scene creation, local save/load, JSON export/import, and MediaRecorder video export.');
+  console.log('PASS: page boot, canvas, service worker, dialogue captions, camera framing, microphone recording, scene creation, local save/load, JSON audio export/import, and MediaRecorder video export.');
   console.log('Video artifact bytes: ' + movieStat.size);
 } finally {
   await browser.close();
