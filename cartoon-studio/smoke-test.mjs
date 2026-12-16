@@ -25,6 +25,8 @@ try {
   if (!(await page.locator('#status').innerText()).includes('Dialogue saved')) throw new Error('Dialogue save action failed.');
 
   // Verify camera shot selection and real microphone-recording workflow.
+  await page.locator('#motion').selectOption('run');
+  await page.locator('#motion').dispatchEvent('input');
   await page.locator('#camera').selectOption('jackson');
   await page.locator('#camera').dispatchEvent('change');
   await page.locator('#transition').selectOption('fade');
@@ -52,6 +54,7 @@ try {
   await page.locator('#load').click();
   if (await page.locator('#epTitle').inputValue() !== 'Automated Studio Test') throw new Error('Local save/load did not restore the episode title.');
   if (await page.locator('#sceneList button').count() !== 3) throw new Error('Local save/load did not restore scenes.');
+  if (await page.locator('#motion').inputValue() !== 'run') throw new Error('Local save/load did not restore full-body motion selection.');
   if (await page.locator('#camera').inputValue() !== 'jackson') throw new Error('Local save/load did not restore the camera shot.');
   if (await page.locator('#transition').inputValue() !== 'fade') throw new Error('Local save/load did not restore the scene transition.');
   if (await page.locator('#posY').inputValue() !== '350') throw new Error('Local save/load did not restore vertical character placement.');
@@ -65,6 +68,7 @@ try {
   const projectPath = await download.path();
   const project = JSON.parse(await fs.readFile(projectPath, 'utf8'));
   if (project.title !== 'Automated Studio Test' || project.scenes.length !== 3) throw new Error('JSON project export is incomplete.');
+  if (project.scenes[0].chars.Jackson.motion !== 'run') throw new Error('JSON export omitted full-body motion selection.');
   if (project.scenes[0].camera !== 'jackson') throw new Error('JSON export omitted camera framing.');
   if (project.scenes[0].transition !== 'fade' || project.scenes[0].propX !== 68) throw new Error('JSON export omitted transition or prop staging.');
   if (project.scenes[0].chars.Jackson.y !== 350) throw new Error('JSON export omitted vertical character placement.');
