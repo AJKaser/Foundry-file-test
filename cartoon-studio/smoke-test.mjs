@@ -29,18 +29,23 @@ try {
   const handles = JSON.parse(await page.locator('#stage').getAttribute('data-rig-handles'));
   const hand = handles.Jackson.right;
   if (!hand || !Number.isFinite(hand.x) || !Number.isFinite(hand.y)) throw new Error('Direct rig handles were not rendered.');
-  const rect = await page.locator('#stage').boundingBox();
-  const startX = rect.x + hand.x / 960 * rect.width, startY = rect.y + hand.y / 540 * rect.height;
-  await page.locator('#stage').evaluate((canvas, point) => {
-    const fire = (type, x, y, buttons) => canvas.dispatchEvent(new PointerEvent(type, {
-      bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 7,
-      pointerType: 'mouse', button: 0, buttons
-    }));
-    fire('pointerdown', point.x, point.y, 1);
-    fire('pointermove', point.x + 32, point.y - 24, 1);
-    fire('pointerup', point.x + 32, point.y - 24, 0);
-  }, { x: startX, y: startY });
+  await page.locator('#stage').scrollIntoViewIfNeeded();
+  let rect = await page.locator('#stage').boundingBox();
+  let startX = rect.x + hand.x / 960 * rect.width, startY = rect.y + hand.y / 540 * rect.height;
+  await page.mouse.move(startX, startY);
+  await page.mouse.down();
+  await page.mouse.move(startX + 32, startY - 24, { steps: 4 });
+  await page.mouse.up();
   if (Math.abs(Number(await page.locator('#rightArm').inputValue())) < 1) throw new Error('Dragging the hand did not update the shoulder joint. State: '+await page.locator('#stage').getAttribute('data-rig-drag-state')+'; sliders: '+JSON.stringify({arm:await page.locator('#rightArm').inputValue(),elbow:await page.locator('#rightElbow').inputValue()}));
+  const foot = JSON.parse(await page.locator('#stage').getAttribute('data-rig-handles')).Jackson.leftFoot;
+  if (!foot || !Number.isFinite(foot.x) || !Number.isFinite(foot.y)) throw new Error('Direct rig foot handles were not rendered.');
+  rect = await page.locator('#stage').boundingBox();
+  startX = rect.x + foot.x / 960 * rect.width; startY = rect.y + foot.y / 540 * rect.height;
+  await page.mouse.move(startX, startY);
+  await page.mouse.down();
+  await page.mouse.move(startX - 24, startY + 20, { steps: 4 });
+  await page.mouse.up();
+  if (Math.abs(Number(await page.locator('#leftLeg').inputValue())) < 1) throw new Error('Dragging the foot did not update the hip joint. State: '+await page.locator('#stage').getAttribute('data-rig-drag-state')+'; leg: '+await page.locator('#leftLeg').inputValue());
   await page.locator('#rigEdit').uncheck();
 
   await page.locator('#epTitle').fill('Automated Studio Test');
@@ -222,7 +227,7 @@ try {
   if (mobile.content > mobile.viewport + 1) throw new Error('iPhone layout has horizontal overflow: ' + JSON.stringify(mobile));
   if (!mobile.canvasVisible || mobile.canvasWidth <= 0 || !mobile.clipControls || !mobile.audioFadeControls || !mobile.clipTransformControls) throw new Error('iPhone layout is missing key production controls: ' + JSON.stringify(mobile));
   if (errors.length) throw new Error('Browser console/runtime errors: ' + errors.join(' | '));
-  console.log('PASS: page boot, canvas, service worker, direct inverse-kinematics rig handle dragging, explicitly timed dialogue captions, camera framing, animated camera keyframe interpolation and persistence, reusable animation clip save/apply/speed/reverse/persistence, iPhone viewport layout, microphone recording, scene creation, local save/load, JSON multi-track audio export/import with fade envelopes and stereo panning, and MediaRecorder video export.');
+  console.log('PASS: page boot, canvas, service worker, direct inverse-kinematics hand and foot dragging, explicitly timed dialogue captions, camera framing, animated camera keyframe interpolation and persistence, reusable animation clip save/apply/speed/reverse/persistence, iPhone viewport layout, microphone recording, scene creation, local save/load, JSON multi-track audio export/import with fade envelopes and stereo panning, and MediaRecorder video export.');
   console.log('Video artifact bytes: ' + movieStat.size);
 } finally {
   await browser.close();
