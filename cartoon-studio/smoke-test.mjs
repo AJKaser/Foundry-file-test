@@ -177,6 +177,7 @@ try {
   if (project.scenes[0].keyframes.Jackson[1].state.joints.leftArm !== 65 || project.scenes[0].keyframes.Jackson[1].state.joints.rightLeg !== -30) throw new Error('JSON export omitted articulated joint keyframe values.');
   if (project.scenes[0].keyframes.Jackson[1].state.joints.leftElbow !== 42 || project.scenes[0].keyframes.Jackson[1].state.joints.rightElbow !== -35 || project.scenes[0].keyframes.Jackson[1].state.joints.leftKnee !== 28 || project.scenes[0].keyframes.Jackson[1].state.joints.rightKnee !== -22) throw new Error('JSON export omitted independent elbow or knee keyframes.');
   if (project.scenes[0].keyframes.Jackson[1].state.joints.leftWrist !== 32 || project.scenes[0].keyframes.Jackson[1].state.joints.rightWrist !== -24) throw new Error('JSON export omitted independent wrist keyframes.');
+  if (project.scenes[0].chars.Jackson.joints.leftWrist !== 32 || project.scenes[0].chars.Jackson.joints.rightWrist !== -24) throw new Error('JSON export omitted the current static wrist pose.');
   if (!project.scenes[0].keyframes || project.scenes[0].keyframes.Jackson.length !== 2) throw new Error('JSON export omitted character animation keyframes.');
 
   if (!(project.scenes[0].backgroundData || '').startsWith('data:image/png;')) throw new Error('JSON export omitted custom background artwork.');
