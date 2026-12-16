@@ -56,6 +56,12 @@ try {
   await page.locator('#duration').dispatchEvent('change');
   await page.locator('#script').fill('[0.2-0.8] JACKSON: Browser test dialogue.\n[1.0-1.6] DAVE: The duck has passed inspection.');
   await page.locator('#applyScript').click();
+  const cueBlocks = page.locator('#dialogueTimeline .dialogueCue');
+  if (await cueBlocks.count() !== 2) throw new Error('Dialogue timeline did not render both authored cues.');
+  if (await cueBlocks.nth(0).getAttribute('data-start') !== '0.20') throw new Error('Dialogue timeline lost the explicit cue start time.');
+  await cueBlocks.nth(1).click();
+  if (Math.abs(Number(await page.locator('#keyTime').inputValue()) - 1) > 0.02) throw new Error('Selecting a dialogue cue did not move the timeline playhead.');
+  await page.locator('#keyTime').fill('0');
   if (!(await page.locator('#status').innerText()).includes('Dialogue saved')) throw new Error('Dialogue save action failed.');
 
   // Verify camera shot selection and real microphone-recording workflow.
