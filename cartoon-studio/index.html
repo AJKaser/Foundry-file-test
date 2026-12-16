@@ -1,5 +1,11 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101522"><title>Jackson & Dave Cartoon Studio</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101522">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jackson & Dave Studio">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg"><title>Jackson & Dave Cartoon Studio</title>
 <style>
 :root{color-scheme:dark;--bg:#101522;--panel:#192235;--line:#2b3b55;--blue:#49a8ff;--amber:#ffbd59;--muted:#9aabc2}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#edf4ff;font:15px system-ui,-apple-system,sans-serif}header{padding:14px 16px;background:#121c2c;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}h1{font-size:18px;margin:0}small,.muted{color:var(--muted)}main{max-width:1100px;margin:auto;padding:12px;display:grid;gap:12px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px}.stage{width:100%;aspect-ratio:16/9;background:#080e18;border-radius:10px;display:block}button,select,input,textarea{font:inherit;color:inherit;background:#101a2a;border:1px solid var(--line);border-radius:9px;padding:9px}button{cursor:pointer;background:#1c3653;border-color:#31577c;min-height:40px}button:disabled{opacity:.45}button.primary{background:#15558b;border-color:#368ed0}button.warn{background:#593a20;border-color:#9b682e}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{display:grid;gap:5px;color:var(--muted);font-size:13px;min-width:0}label input,label select{width:100%}textarea{width:100%;min-height:180px;resize:vertical;line-height:1.5}.sceneList{display:flex;gap:7px;overflow:auto;margin:10px 0}.sceneList button{white-space:nowrap}.active{outline:2px solid var(--amber)}.status{color:var(--amber);min-height:20px;font-size:13px}.pill{border:1px solid var(--line);padding:5px 9px;border-radius:99px;color:var(--muted);font-size:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hint{font-size:12px;color:var(--muted);line-height:1.5}.range{display:grid;grid-template-columns:1fr 48px;gap:8px;align-items:center}.range input{width:100%;padding:0}.timeline{display:flex;gap:4px;height:9px;background:#0b1320;border-radius:20px;overflow:hidden}.timeline span{background:#368ed0}.actions{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:680px){.grid,.two{grid-template-columns:1fr}main{padding:8px}.panel{padding:10px}button{flex:1 1 auto}}
 </style></head><body>
@@ -81,4 +87,6 @@ function validateProject(p){if(!p||!Array.isArray(p.scenes)||!p.scenes.length)th
 $('import').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const p=validateProject(JSON.parse(await f.text()));project=p;current=0;syncUI();loadSceneAudio();status('Project imported successfully. Save it on this device or export a backup.')}catch(err){status('Import failed: '+err.message)}e.target.value=''};
 window.addEventListener('beforeunload',()=>{stopPlayback(false);if(voiceStream)voiceStream.getTracks().forEach(t=>t.stop());if(videoStream)videoStream.getTracks().forEach(t=>t.stop())});
 syncUI();loadSceneAudio();
-</script></body></html>
+</script>
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</body></html>
