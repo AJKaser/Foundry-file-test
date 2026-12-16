@@ -35,7 +35,7 @@ try {
   await page.mouse.down();
   await page.mouse.move(startX + 32, startY - 24, { steps: 4 });
   await page.mouse.up();
-  if (Math.abs(Number(await page.locator('#rightArm').inputValue())) < 1) throw new Error('Dragging the hand did not update the shoulder joint.');
+  if (Math.abs(Number(await page.locator('#rightArm').inputValue())) < 1) throw new Error('Dragging the hand did not update the shoulder joint. State: '+await page.locator('#stage').getAttribute('data-rig-drag-state')+'; sliders: '+JSON.stringify({arm:await page.locator('#rightArm').inputValue(),elbow:await page.locator('#rightElbow').inputValue()}));
   await page.locator('#rigEdit').uncheck();
 
   await page.locator('#epTitle').fill('Automated Studio Test');
