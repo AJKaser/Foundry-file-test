@@ -89,10 +89,10 @@ renderSceneList();selectScene(0);draw();
     tracks.push(...audioDest.stream.getAudioTracks());
    }
    mediaStream=new MediaStream(tracks);
-   const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')?'video/webm;codecs=vp9,opus':'video/webm';
+   const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(type=>MediaRecorder.isTypeSupported(type));if(!mime)throw new Error('This browser does not support a compatible video format.');
    recorder=new MediaRecorder(mediaStream,{mimeType:mime});chunks=[];
    recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-   recorder.onstop=()=>{const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(project.title||'episode').replace(/[^a-z0-9]+/gi,'-')+'.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);status('Video exported. Imported audio is included when supplied. Browser TTS is preview-only.')};
+   recorder.onstop=()=>{const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(project.title||'episode').replace(/[^a-z0-9]+/gi,'-')+(mime.includes('mp4')?'.mp4':'.webm');a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);status('Video exported. Imported audio is included when supplied. Browser TTS is preview-only.')};
    recorder.start();status('Recording video'+(soundtrack?' with imported audio':' without a soundtrack')+'. Press Record video to stop.');
    if(soundtrack){audioEl.currentTime=0;await audioCtx.resume();await audioEl.play()}
    if(!playing)$('play').click();
