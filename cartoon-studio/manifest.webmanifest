@@ -1,0 +1,19 @@
+{
+  "name": "Jackson & Dave Cartoon Studio",
+  "short_name": "J&D Studio",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#101522",
+  "theme_color": "#101522",
+  "description": "Free, local-first 2D episode studio.",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
