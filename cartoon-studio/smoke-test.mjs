@@ -61,6 +61,12 @@ try {
   if (await cueBlocks.nth(0).getAttribute('data-start') !== '0.20') throw new Error('Dialogue timeline lost the explicit cue start time.');
   await cueBlocks.nth(1).click();
   if (Math.abs(Number(await page.locator('#keyTime').inputValue()) - 1) > 0.02) throw new Error('Selecting a dialogue cue did not move the timeline playhead.');
+  await page.evaluate(() => updateDialogueTimeline(0.5));
+  if (!(await cueBlocks.nth(0).evaluate(el => el.classList.contains('active')))) throw new Error('Dialogue timeline did not highlight the cue active at the playhead.');
+  if (await cueBlocks.nth(1).evaluate(el => el.classList.contains('active'))) throw new Error('Dialogue timeline highlighted a cue outside its time range.');
+  await page.evaluate(() => updateDialogueTimeline(1.2));
+  if (!(await cueBlocks.nth(1).evaluate(el => el.classList.contains('active')))) throw new Error('Dialogue timeline did not switch the active cue at its start time.');
+  await page.evaluate(() => updateDialogueTimeline(-1));
   await page.locator('#keyTime').evaluate(el => { el.value = '0'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   if (!(await page.locator('#status').innerText()).includes('Dialogue saved')) throw new Error('Dialogue save action failed.');
 
