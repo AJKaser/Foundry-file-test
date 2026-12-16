@@ -88,6 +88,8 @@ try {
   await page.locator('#trackName').fill('Warehouse ambience');
   await page.locator('#trackOffset').fill('0.1');
   await page.locator('#trackVolume').fill('35');
+  await page.locator('#trackFadeIn').fill('1.2');
+  await page.locator('#trackFadeOut').fill('0.8');
   await page.locator('#trackFile').setInputFiles({ name: 'ambience.wav', mimeType: 'audio/wav', buffer: makeWav(2) });
   await page.locator('#addAudioTrack').click();
   await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Additional audio track added to this scene'), null, { timeout: 10000 });
@@ -149,6 +151,7 @@ try {
   if (!(project.scenes[0].voiceData || project.scenes[0].audioData || '').startsWith('data:audio/')) throw new Error('JSON export omitted recorded human performance audio.');
   if (!Array.isArray(project.scenes[0].audioTracks) || project.scenes[0].audioTracks.length !== 1) throw new Error('JSON export omitted the additional audio track.');
   if (project.scenes[0].audioTracks[0].name !== 'Warehouse ambience' || project.scenes[0].audioTracks[0].offset !== 0.1 || project.scenes[0].audioTracks[0].volume !== 35) throw new Error('JSON export omitted audio track name, offset, or volume.');
+  if (project.scenes[0].audioTracks[0].fadeIn !== 1.2 || project.scenes[0].audioTracks[0].fadeOut !== 0.8) throw new Error('JSON export omitted audio track fade envelopes.');
 
   await page.locator('#import').click();
   await page.locator('#importFile').setInputFiles({
@@ -179,7 +182,7 @@ try {
   if (movieStat.size < 1000) throw new Error('Recorded video export is empty or too small: ' + movieStat.size + ' bytes.');
 
   if (errors.length) throw new Error('Browser console/runtime errors: ' + errors.join(' | '));
-  console.log('PASS: page boot, canvas, service worker, dialogue captions, camera framing, animated camera keyframe interpolation and persistence, reusable animation clip save/apply/persistence, microphone recording, scene creation, local save/load, JSON multi-track audio export/import, and MediaRecorder video export.');
+  console.log('PASS: page boot, canvas, service worker, dialogue captions, camera framing, animated camera keyframe interpolation and persistence, reusable animation clip save/apply/persistence, microphone recording, scene creation, local save/load, JSON multi-track audio export/import with fade envelopes, and MediaRecorder video export.');
   console.log('Video artifact bytes: ' + movieStat.size);
 } finally {
   await browser.close();
