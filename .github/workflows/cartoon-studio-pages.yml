@@ -22,19 +22,46 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Validate studio assets
+      - name: Validate studio assets and JavaScript syntax
         run: |
+          set -euo pipefail
           test -s cartoon-studio/index.html
           test -s cartoon-studio/manifest.webmanifest
           test -s cartoon-studio/sw.js
           test -s cartoon-studio/icon.svg
           python -m json.tool cartoon-studio/manifest.webmanifest >/dev/null
-          grep -q 'navigator.serviceWorker.register' cartoon-studio/index.html
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path('cartoon-studio/index.html').read_text()
+          scripts = re.findall(r'<script(?:\s[^>]*)?>([\s\S]*?)</script>', html, re.I)
+          assert len(scripts) == 1, f'Expected one inline application script, found {len(scripts)}'
+          assert 'navigator.serviceWorker.register' in scripts[0], 'Service worker registration must be inside the application script'
+          Path('/tmp/cartoon-studio-app.js').write_text(scripts[0])
+          assert html.count('</script>') == 1, 'Unexpected or misplaced script closing tag'
+          print('HTML script structure and service-worker placement: PASS')
+          PY
+          node --check /tmp/cartoon-studio-app.js
+      - name: Install browser test runtime
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run real browser smoke tests
+        run: |
+          python3 -m http.server 4173 --directory . >/tmp/cartoon-studio-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/cartoon-studio/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node cartoon-studio/smoke-test.mjs
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
