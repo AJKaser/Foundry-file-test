@@ -27,6 +27,12 @@ try {
   // Verify camera shot selection and real microphone-recording workflow.
   await page.locator('#camera').selectOption('jackson');
   await page.locator('#camera').dispatchEvent('change');
+  await page.locator('#transition').selectOption('fade');
+  await page.locator('#transition').dispatchEvent('change');
+  await page.locator('#posY').evaluate(el => { el.value = '350'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.locator('#propX').evaluate(el => { el.value = '68'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.locator('#backgroundFile').setInputFiles({ name: 'custom-backdrop.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jk9sAAAAASUVORK5CYII=', 'base64') });
+  await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Custom background added'), null, { timeout: 10000 });
   await page.locator('#recordVoice').click();
   await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Recording human performance'));
   await page.waitForTimeout(900);
@@ -47,6 +53,9 @@ try {
   if (await page.locator('#epTitle').inputValue() !== 'Automated Studio Test') throw new Error('Local save/load did not restore the episode title.');
   if (await page.locator('#sceneList button').count() !== 3) throw new Error('Local save/load did not restore scenes.');
   if (await page.locator('#camera').inputValue() !== 'jackson') throw new Error('Local save/load did not restore the camera shot.');
+  if (await page.locator('#transition').inputValue() !== 'fade') throw new Error('Local save/load did not restore the scene transition.');
+  if (await page.locator('#posY').inputValue() !== '350') throw new Error('Local save/load did not restore vertical character placement.');
+  if (await page.locator('#propX').inputValue() !== '68') throw new Error('Local save/load did not restore prop placement.');
   if (!(await page.locator('#voiceState').innerText()).includes('Human performance attached')) throw new Error('Local save/load did not restore recorded human audio.');
 
   const [download] = await Promise.all([
@@ -57,6 +66,9 @@ try {
   const project = JSON.parse(await fs.readFile(projectPath, 'utf8'));
   if (project.title !== 'Automated Studio Test' || project.scenes.length !== 3) throw new Error('JSON project export is incomplete.');
   if (project.scenes[0].camera !== 'jackson') throw new Error('JSON export omitted camera framing.');
+  if (project.scenes[0].transition !== 'fade' || project.scenes[0].propX !== 68) throw new Error('JSON export omitted transition or prop staging.');
+  if (project.scenes[0].chars.Jackson.y !== 350) throw new Error('JSON export omitted vertical character placement.');
+  if (!(project.scenes[0].backgroundData || '').startsWith('data:image/png;')) throw new Error('JSON export omitted custom background artwork.');
   if (!(project.scenes[0].voiceData || project.scenes[0].audioData || '').startsWith('data:audio/')) throw new Error('JSON export omitted recorded human performance audio.');
 
   await page.locator('#import').click();
