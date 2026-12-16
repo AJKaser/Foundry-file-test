@@ -49,6 +49,10 @@ try {
   await page.locator('#keyTime').evaluate(el => { el.value = '2'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.locator('#leftArm').evaluate(el => { el.value = '65'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.locator('#rightLeg').evaluate(el => { el.value = '-30'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.locator('#leftElbow').evaluate(el => { el.value = '42'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.locator('#rightElbow').evaluate(el => { el.value = '-35'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.locator('#leftKnee').evaluate(el => { el.value = '28'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.locator('#rightKnee').evaluate(el => { el.value = '-22'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.locator('#headAngle').evaluate(el => { el.value = '25'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.locator('#addKey').click();
   await page.locator('#leftArm').evaluate(el => { el.value = '-40'; el.dispatchEvent(new Event('input', { bubbles: true })); });
@@ -109,6 +113,7 @@ try {
   if (project.scenes[0].transition !== 'fade' || project.scenes[0].propX !== 68) throw new Error('JSON export omitted transition or prop staging.');
   if (project.scenes[0].chars.Jackson.y !== 350) throw new Error('JSON export omitted vertical character placement.');
   if (project.scenes[0].keyframes.Jackson[1].state.joints.leftArm !== 65 || project.scenes[0].keyframes.Jackson[1].state.joints.rightLeg !== -30) throw new Error('JSON export omitted articulated joint keyframe values.');
+  if (project.scenes[0].keyframes.Jackson[1].state.joints.leftElbow !== 42 || project.scenes[0].keyframes.Jackson[1].state.joints.rightElbow !== -35 || project.scenes[0].keyframes.Jackson[1].state.joints.leftKnee !== 28 || project.scenes[0].keyframes.Jackson[1].state.joints.rightKnee !== -22) throw new Error('JSON export omitted independent elbow or knee keyframes.');
   if (!project.scenes[0].keyframes || project.scenes[0].keyframes.Jackson.length !== 2) throw new Error('JSON export omitted character animation keyframes.');
 
   if (!(project.scenes[0].backgroundData || '').startsWith('data:image/png;')) throw new Error('JSON export omitted custom background artwork.');
