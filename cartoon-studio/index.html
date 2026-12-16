@@ -52,4 +52,59 @@ $('importFile').value='';$('load').ondblclick=()=>$('importFile').click();$('imp
 $('mic').onclick=async()=>{try{let s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());setStatus('Microphone permission is available. Audio mixing is planned for the next build.')}catch(e){setStatus('Microphone permission was not granted or is unavailable.')}}
 if('speechSynthesis'in window){speechSynthesis.onvoiceschanged=()=>{speechSynthesis.getVoices().forEach(v=>{let o=document.createElement('option');o.value=v.name;o.textContent=v.name;$('voice').append(o)})}}
 renderSceneList();selectScene(0);draw();
-</script></body></html>
+</script>
+<script>
+/* Studio v0.2 upgrades */
+(()=> {
+ const $=id=>document.getElementById(id);
+ const panel=document.createElement('section');panel.className='panel';panel.innerHTML='<strong>Production tools</strong><div class="grid" style="margin-top:10px"><label>Episode title<input id="epTitle" value="Jackson & Dave — Episode 1"></label><label>Scene name<input id="sceneName" value="The Warehouse"></label><label>Background<select id="bgChoice"><option value="warehouse">Warehouse</option><option value="street">Street</option><option value="home">Living room</option><option value="night">Night exterior</option></select></label><label>Prop<select id="propChoice"><option value="none">No prop</option><option value="duck">Rubber duck</option><option value="tire">Tire</option><option value="potato">Potato</option></select></label></div><div class="row" style="margin-top:10px"><button id="renameScene">Apply scene settings</button><button id="importProject">Import project JSON</button><label>Audio track<input id="audioFile" type="file" accept="audio/*"></label><button id="playAudio">▶ Play audio track</button><button id="stopAudio">Stop audio</button></div><p class="muted">Imported audio is mixed into video export. For dialogue, record your voices or import a finished dialogue track. Browser TTS remains a preview aid and cannot be captured by all browsers.</p>';
+ document.querySelector('main').insertBefore(panel,document.querySelector('main').lastElementChild);
+ const status=t=>{ $('status').textContent=t };
+ let soundtrack=null,audioEl=new Audio(),audioCtx=null,audioDest=null,mediaStream=null;
+ const sceneNow=()=>window.project?project.scenes[current]:null;
+ $('epTitle').value=project.title;
+ $('renameScene').onclick=()=>{project.title=$('epTitle').value||'Untitled episode';scene().name=$('sceneName').value||'Untitled scene';scene().background=$('bgChoice').value;scene().prop=$('propChoice').value;draw();renderSceneList();status('Episode and scene settings updated.')};
+ $('importProject').onclick=()=>$('importFile').click();
+ $('audioFile').onchange=e=>{if(!e.target.files[0])return;soundtrack=URL.createObjectURL(e.target.files[0]);audioEl.src=soundtrack;audioEl.load();status('Audio track loaded. It will be included in video recording.')};
+ $('playAudio').onclick=()=>{if(!soundtrack)return status('Choose an audio file first.');audioEl.currentTime=0;audioEl.play().then(()=>status('Audio track playing.')).catch(()=>status('Tap again to allow audio playback.'))};
+ $('stopAudio').onclick=()=>{audioEl.pause();audioEl.currentTime=0};
+ const oldDraw=draw;
+ draw=function(t=0){oldDraw(t);const s=scene();if(!s)return;
+  if(s.background==='street'){ctx.fillStyle='#273b4a';ctx.fillRect(0,80,960,330);ctx.fillStyle='#394957';ctx.fillRect(0,385,960,155)}
+  if(s.background==='home'){ctx.fillStyle='#594c43';ctx.fillRect(0,80,960,330);ctx.fillStyle='#8d745d';ctx.fillRect(90,230,780,180);ctx.fillStyle='#3b5264';ctx.fillRect(150,270,250,110)}
+  if(s.background==='night'){ctx.fillStyle='#10172d';ctx.fillRect(0,0,960,500);ctx.fillStyle='#e5d9a3';ctx.beginPath();ctx.arc(800,100,40,0,Math.PI*2);ctx.fill();ctx.fillStyle='#28364a';ctx.fillRect(0,390,960,150)}
+  if(s.prop&&s.prop!=='none'){ctx.save();ctx.translate(480,390);if(s.prop==='duck'){ctx.fillStyle='#ffca28';ctx.beginPath();ctx.ellipse(0,0,34,23,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(24,-20,19,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ef7d24';ctx.beginPath();ctx.moveTo(40,-18);ctx.lineTo(60,-12);ctx.lineTo(40,-7);ctx.fill();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(29,-25,3,0,7);ctx.fill()}else if(s.prop==='tire'){ctx.strokeStyle='#17191e';ctx.lineWidth=20;ctx.beginPath();ctx.arc(0,-5,42,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#555b64';ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,-5,22,0,Math.PI*2);ctx.stroke()}else{ctx.fillStyle='#9a7440';ctx.beginPath();ctx.ellipse(0,0,35,22,-.2,0,Math.PI*2);ctx.fill();ctx.fillStyle='#6a4c29';ctx.beginPath();ctx.arc(12,-6,3,0,7);ctx.fill()}ctx.restore()}
+ };
+ $('sceneName').value=scene().name;
+ const originalSelect=selectScene;
+ selectScene=function(i){originalSelect(i);$('sceneName').value=scene().name;$('epTitle').value=project.title;$('bgChoice').value=scene().background||'warehouse';$('propChoice').value=scene().prop||'none'};
+ const originalAdd=$('addScene').onclick;
+ $('addScene').onclick=()=>{originalAdd();$('sceneName').value=scene().name};
+ // Capture canvas plus a decoded audio track into one WebM stream.
+ $('record').onclick=async()=>{
+  if(recorder&&recorder.state==='recording'){recorder.stop();audioEl.pause();return}
+  if(!canvas.captureStream||!window.MediaRecorder)return status('Video recording is unsupported in this browser.');
+  try{
+   const video=canvas.captureStream(30);let tracks=[...video.getVideoTracks()];
+   if(soundtrack){
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    audioDest=audioCtx.createMediaStreamDestination();
+    const src=audioCtx.createMediaElementSource(audioEl);src.connect(audioDest);src.connect(audioCtx.destination);
+    tracks.push(...audioDest.stream.getAudioTracks());
+   }
+   mediaStream=new MediaStream(tracks);
+   const mime=MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')?'video/webm;codecs=vp9,opus':'video/webm';
+   recorder=new MediaRecorder(mediaStream,{mimeType:mime});chunks=[];
+   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+   recorder.onstop=()=>{const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(project.title||'episode').replace(/[^a-z0-9]+/gi,'-')+'.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);status('Video exported. Imported audio is included when supplied. Browser TTS is preview-only.')};
+   recorder.start();status('Recording video'+(soundtrack?' with imported audio':' without a soundtrack')+'. Press Record video to stop.');
+   if(soundtrack){audioEl.currentTime=0;await audioCtx.resume();await audioEl.play()}
+   if(!playing)$('play').click();
+  }catch(e){status('Could not start recording: '+e.message)}
+ };
+ // Keep imported project control visibly reachable.
+ $('importFile').hidden=false;$('importFile').style.display='none';
+ const origSave=$('save').onclick;$('save').onclick=()=>{project.title=$('epTitle').value||project.title;scene().name=$('sceneName').value||scene().name;origSave()};
+})();
+</script>
+</body></html>
