@@ -32,6 +32,14 @@ try {
   await page.locator('#transition').selectOption('fade');
   await page.locator('#transition').dispatchEvent('change');
   await page.locator('#posY').evaluate(el => { el.value = '350'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  // Verify editable character keyframes and their inclusion in project export.
+  await page.locator('#keyTime').evaluate(el => { el.value = '0'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.locator('#addKey').click();
+  await page.locator('#posX').evaluate(el => { el.value = '48'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.locator('#keyTime').evaluate(el => { el.value = '2'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.locator('#addKey').click();
+  if (await page.locator('#keyTrack .keyDot').count() !== 2) throw new Error('Character keyframe timeline did not retain two keys.');
+
   await page.locator('#propX').evaluate(el => { el.value = '68'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.locator('#backgroundFile').setInputFiles({ name: 'custom-backdrop.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jk9sAAAAASUVORK5CYII=', 'base64') });
   await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Custom background added'), null, { timeout: 10000 });
@@ -72,6 +80,8 @@ try {
   if (project.scenes[0].camera !== 'jackson') throw new Error('JSON export omitted camera framing.');
   if (project.scenes[0].transition !== 'fade' || project.scenes[0].propX !== 68) throw new Error('JSON export omitted transition or prop staging.');
   if (project.scenes[0].chars.Jackson.y !== 350) throw new Error('JSON export omitted vertical character placement.');
+  if (!project.scenes[0].keyframes || project.scenes[0].keyframes.Jackson.length !== 2) throw new Error('JSON export omitted character animation keyframes.');
+
   if (!(project.scenes[0].backgroundData || '').startsWith('data:image/png;')) throw new Error('JSON export omitted custom background artwork.');
   if (!(project.scenes[0].voiceData || project.scenes[0].audioData || '').startsWith('data:audio/')) throw new Error('JSON export omitted recorded human performance audio.');
 
