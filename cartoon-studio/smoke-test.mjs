@@ -230,6 +230,10 @@ try {
   }));
   if (mobile.content > mobile.viewport + 1) throw new Error('iPhone layout has horizontal overflow: ' + JSON.stringify(mobile));
   if (!mobile.canvasVisible || mobile.canvasWidth <= 0 || !mobile.clipControls || !mobile.audioFadeControls || !mobile.clipTransformControls || !mobile.rigEditControl) throw new Error('iPhone layout is missing key production controls: ' + JSON.stringify(mobile));
+  await page.locator('#rigEdit').check();
+  const rigTouchAction = await page.locator('#stage').evaluate(el => getComputedStyle(el).touchAction);
+  if (rigTouchAction !== 'none') throw new Error('iPhone rig editing does not disable browser touch gestures during a drag: ' + rigTouchAction);
+  await page.locator('#rigEdit').uncheck();
   if (errors.length) throw new Error('Browser console/runtime errors: ' + errors.join(' | '));
   console.log('PASS: page boot, canvas, service worker, direct inverse-kinematics hand and foot dragging, explicitly timed dialogue captions, camera framing, animated camera keyframe interpolation and persistence, reusable animation clip save/apply/speed/reverse/persistence, iPhone viewport layout, microphone recording, scene creation, local save/load, JSON multi-track audio export/import with fade envelopes and stereo panning, and MediaRecorder video export.');
   console.log('Video artifact bytes: ' + movieStat.size);
