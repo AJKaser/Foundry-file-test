@@ -88,6 +88,6 @@ function validateProject(p){if(!p||!Array.isArray(p.scenes)||!p.scenes.length)th
 $('import').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const p=validateProject(JSON.parse(await f.text()));project=p;current=0;syncUI();loadSceneAudio();status('Project imported successfully. Save it on this device or export a backup.')}catch(err){status('Import failed: '+err.message)}e.target.value=''};
 window.addEventListener('beforeunload',()=>{stopPlayback(false);if(voiceStream)voiceStream.getTracks().forEach(t=>t.stop());if(videoStream)videoStream.getTracks().forEach(t=>t.stop())});
 syncUI();loadSceneAudio();
-</script>
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script>
 </body></html>
