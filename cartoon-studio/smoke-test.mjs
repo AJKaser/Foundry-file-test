@@ -31,10 +31,15 @@ try {
   if (!hand || !Number.isFinite(hand.x) || !Number.isFinite(hand.y)) throw new Error('Direct rig handles were not rendered.');
   const rect = await page.locator('#stage').boundingBox();
   const startX = rect.x + hand.x / 960 * rect.width, startY = rect.y + hand.y / 540 * rect.height;
-  await page.mouse.move(startX, startY);
-  await page.mouse.down();
-  await page.mouse.move(startX + 32, startY - 24, { steps: 4 });
-  await page.mouse.up();
+  await page.locator('#stage').evaluate((canvas, point) => {
+    const fire = (type, x, y, buttons) => canvas.dispatchEvent(new PointerEvent(type, {
+      bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 7,
+      pointerType: 'mouse', button: 0, buttons
+    }));
+    fire('pointerdown', point.x, point.y, 1);
+    fire('pointermove', point.x + 32, point.y - 24, 1);
+    fire('pointerup', point.x + 32, point.y - 24, 0);
+  }, { x: startX, y: startY });
   if (Math.abs(Number(await page.locator('#rightArm').inputValue())) < 1) throw new Error('Dragging the hand did not update the shoulder joint. State: '+await page.locator('#stage').getAttribute('data-rig-drag-state')+'; sliders: '+JSON.stringify({arm:await page.locator('#rightArm').inputValue(),elbow:await page.locator('#rightElbow').inputValue()}));
   await page.locator('#rigEdit').uncheck();
 
