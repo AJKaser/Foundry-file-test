@@ -73,7 +73,8 @@ try {
   await page.locator('#trackVolume').fill('35');
   await page.locator('#trackFile').setInputFiles({ name: 'ambience.wav', mimeType: 'audio/wav', buffer: makeWav(2) });
   await page.locator('#addAudioTrack').click();
-  if (!(await page.locator('#audioTrackList').innerText()).includes('Warehouse ambience')) throw new Error('Additional audio track was not added to the scene.');
+  await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Additional audio track added to this scene'), null, { timeout: 10000 });
+  if (!(await page.locator('#audioTrackList').innerText()).includes('Warehouse ambience')) throw new Error('Additional audio track was not added to the scene: ' + await page.locator('#status').innerText());
 
   await page.locator('#addScene').click();
   if (await page.locator('#sceneList button').count() !== 3) throw new Error('Add-scene action did not create a third scene.');
