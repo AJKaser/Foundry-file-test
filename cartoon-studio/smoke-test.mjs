@@ -12,7 +12,7 @@ try {
   await page.goto('http://127.0.0.1:4173/cartoon-studio/', { waitUntil: 'networkidle' });
   await page.waitForSelector('#stage');
   if (!(await page.locator('#stage').evaluate(el => el.width === 960 && el.height === 540))) throw new Error('Canvas did not initialize at its expected size.');
-  await page.waitForFunction(() => 'serviceWorker' in navigator && navigator.serviceWorker.getRegistrations().then(x => x.length > 0), null, { timeout: 10000 });
+  await page.waitForFunction(async () => 'serviceWorker' in navigator && (await navigator.serviceWorker.getRegistrations()).length > 0, null, { timeout: 10000 });
 
   await page.locator('#epTitle').fill('Automated Studio Test');
   await page.locator('#epTitle').dispatchEvent('change');
@@ -55,20 +55,19 @@ try {
   await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Project imported successfully.'));
   if (await page.locator('#sceneList button').count() !== 3) throw new Error('JSON project import did not restore scenes.');
 
-  // Make the two-scene default episode short enough for a real MediaRecorder smoke test.
-  await page.locator('#sceneList button').nth(0).click();
-  await page.locator('#duration').fill('2');
-  await page.locator('#duration').dispatchEvent('change');
-  await page.locator('#sceneList button').nth(1).click();
-  await page.locator('#duration').fill('2');
-  await page.locator('#duration').dispatchEvent('change');
+  // Exercise the application's actual recording controls, then stop deliberately.
+  const recordStatus = page.locator('#status');
+  await page.locator('#record').click();
+  await page.waitForTimeout(1200);
+  const startMessage = await recordStatus.innerText();
+  if (!startMessage.includes('Recording full episode')) throw new Error('Video recording did not start: ' + startMessage);
   const [movie] = await Promise.all([
-    page.waitForEvent('download', { timeout: 20000 }),
+    page.waitForEvent('download', { timeout: 15000 }),
     page.locator('#record').click()
   ]);
   const moviePath = await movie.path();
   const movieStat = await fs.stat(moviePath);
-  if (movieStat.size < 1000) throw new Error('Recorded video export is empty or too small.');
+  if (movieStat.size < 1000) throw new Error('Recorded video export is empty or too small: ' + movieStat.size + ' bytes.');
 
   if (errors.length) throw new Error('Browser console/runtime errors: ' + errors.join(' | '));
   console.log('PASS: page boot, canvas, service worker, dialogue, scene creation, local save/load, JSON export/import, and MediaRecorder video export.');
