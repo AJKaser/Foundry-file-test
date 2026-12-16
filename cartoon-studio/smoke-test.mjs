@@ -24,6 +24,20 @@ try {
   if (!(await page.locator('#stage').evaluate(el => el.width === 960 && el.height === 540))) throw new Error('Canvas did not initialize at its expected size.');
   await page.waitForFunction(async () => 'serviceWorker' in navigator && (await navigator.serviceWorker.getRegistrations()).length > 0, null, { timeout: 10000 });
 
+  // Drag a real hand handle and verify inverse-kinematics updates the joint controls.
+  await page.locator('#rigEdit').check();
+  const handles = JSON.parse(await page.locator('#stage').getAttribute('data-rig-handles'));
+  const hand = handles.Jackson.right;
+  if (!hand || !Number.isFinite(hand.x) || !Number.isFinite(hand.y)) throw new Error('Direct rig handles were not rendered.');
+  const rect = await page.locator('#stage').boundingBox();
+  const startX = rect.x + hand.x / 960 * rect.width, startY = rect.y + hand.y / 540 * rect.height;
+  await page.mouse.move(startX, startY);
+  await page.mouse.down();
+  await page.mouse.move(startX + 32, startY - 24, { steps: 4 });
+  await page.mouse.up();
+  if (Math.abs(Number(await page.locator('#rightArm').inputValue())) < 1) throw new Error('Dragging the hand did not update the shoulder joint.');
+  await page.locator('#rigEdit').uncheck();
+
   await page.locator('#epTitle').fill('Automated Studio Test');
   await page.locator('#epTitle').dispatchEvent('change');
   await page.locator('#sceneName').fill('Opening Test Scene');
@@ -203,7 +217,7 @@ try {
   if (mobile.content > mobile.viewport + 1) throw new Error('iPhone layout has horizontal overflow: ' + JSON.stringify(mobile));
   if (!mobile.canvasVisible || mobile.canvasWidth <= 0 || !mobile.clipControls || !mobile.audioFadeControls || !mobile.clipTransformControls) throw new Error('iPhone layout is missing key production controls: ' + JSON.stringify(mobile));
   if (errors.length) throw new Error('Browser console/runtime errors: ' + errors.join(' | '));
-  console.log('PASS: page boot, canvas, service worker, explicitly timed dialogue captions, camera framing, animated camera keyframe interpolation and persistence, reusable animation clip save/apply/speed/reverse/persistence, iPhone viewport layout, microphone recording, scene creation, local save/load, JSON multi-track audio export/import with fade envelopes and stereo panning, and MediaRecorder video export.');
+  console.log('PASS: page boot, canvas, service worker, direct inverse-kinematics rig handle dragging, explicitly timed dialogue captions, camera framing, animated camera keyframe interpolation and persistence, reusable animation clip save/apply/speed/reverse/persistence, iPhone viewport layout, microphone recording, scene creation, local save/load, JSON multi-track audio export/import with fade envelopes and stereo panning, and MediaRecorder video export.');
   console.log('Video artifact bytes: ' + movieStat.size);
 } finally {
   await browser.close();
