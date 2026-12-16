@@ -88,7 +88,7 @@ try {
   if (project.scenes[0].camera !== 'jackson') throw new Error('JSON export omitted camera framing.');
   if (project.scenes[0].transition !== 'fade' || project.scenes[0].propX !== 68) throw new Error('JSON export omitted transition or prop staging.');
   if (project.scenes[0].chars.Jackson.y !== 350) throw new Error('JSON export omitted vertical character placement.');
-  if (project.scenes[0].keyframes.Jackson[0].state.joints.leftArm !== 65 || project.scenes[0].keyframes.Jackson[0].state.joints.rightLeg !== -30) throw new Error('JSON export omitted articulated joint keyframe values.');
+  if (project.scenes[0].keyframes.Jackson[1].state.joints.leftArm !== 65 || project.scenes[0].keyframes.Jackson[1].state.joints.rightLeg !== -30) throw new Error('JSON export omitted articulated joint keyframe values.');
   if (!project.scenes[0].keyframes || project.scenes[0].keyframes.Jackson.length !== 2) throw new Error('JSON export omitted character animation keyframes.');
 
   if (!(project.scenes[0].backgroundData || '').startsWith('data:image/png;')) throw new Error('JSON export omitted custom background artwork.');
