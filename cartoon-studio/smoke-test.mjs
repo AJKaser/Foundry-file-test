@@ -30,7 +30,7 @@ try {
   await page.locator('#sceneName').dispatchEvent('change');
   await page.locator('#duration').fill('2');
   await page.locator('#duration').dispatchEvent('change');
-  await page.locator('#script').fill('JACKSON: Browser test dialogue.\nDAVE: The duck has passed inspection.');
+  await page.locator('#script').fill('[0.2-0.8] JACKSON: Browser test dialogue.\n[1.0-1.6] DAVE: The duck has passed inspection.');
   await page.locator('#applyScript').click();
   if (!(await page.locator('#status').innerText()).includes('Dialogue saved')) throw new Error('Dialogue save action failed.');
 
@@ -141,6 +141,7 @@ try {
   if (project.title !== 'Automated Studio Test' || project.scenes.length !== 3) throw new Error('JSON project export is incomplete.');
   if (!Array.isArray(project.animationClips) || project.animationClips.length !== 1 || project.animationClips[0].name !== 'Jackson entrance' || project.animationClips[0].keys.length !== 2) throw new Error('JSON export omitted the reusable animation clip library.');
   if (!project.scenes[2].keyframes.Jackson || project.scenes[2].keyframes.Jackson.length !== 2) throw new Error('Applied reusable animation clip was not included in the destination scene.');
+  if (!project.scenes[0].script.includes('[0.2-0.8] JACKSON:') || !project.scenes[0].script.includes('[1.0-1.6] DAVE:')) throw new Error('JSON export omitted explicit dialogue cue timing.');
   if (project.scenes[0].chars.Jackson.motion !== 'run') throw new Error('JSON export omitted full-body motion selection.');
   if (project.scenes[0].camera !== 'jackson') throw new Error('JSON export omitted camera framing.');
   if (project.scenes[0].transition !== 'fade' || project.scenes[0].propX !== 68) throw new Error('JSON export omitted transition or prop staging.');
@@ -202,7 +203,7 @@ try {
   if (mobile.content > mobile.viewport + 1) throw new Error('iPhone layout has horizontal overflow: ' + JSON.stringify(mobile));
   if (!mobile.canvasVisible || mobile.canvasWidth <= 0 || !mobile.clipControls || !mobile.audioFadeControls || !mobile.clipTransformControls) throw new Error('iPhone layout is missing key production controls: ' + JSON.stringify(mobile));
   if (errors.length) throw new Error('Browser console/runtime errors: ' + errors.join(' | '));
-  console.log('PASS: page boot, canvas, service worker, dialogue captions, camera framing, animated camera keyframe interpolation and persistence, reusable animation clip save/apply/speed/reverse/persistence, iPhone viewport layout, microphone recording, scene creation, local save/load, JSON multi-track audio export/import with fade envelopes and stereo panning, and MediaRecorder video export.');
+  console.log('PASS: page boot, canvas, service worker, explicitly timed dialogue captions, camera framing, animated camera keyframe interpolation and persistence, reusable animation clip save/apply/speed/reverse/persistence, iPhone viewport layout, microphone recording, scene creation, local save/load, JSON multi-track audio export/import with fade envelopes and stereo panning, and MediaRecorder video export.');
   console.log('Video artifact bytes: ' + movieStat.size);
 } finally {
   await browser.close();
